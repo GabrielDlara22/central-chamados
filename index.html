@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respostas prontas – TI</title>
+<style>
+  :root, [data-tema=escuro] {
+    --bg: #0d1117; --painel: #151b23; --painel2: #1b2330; --borda: #263041; --txt: #e6edf3; --sub: #8b98a9;
+    --acento: #2dd4bf; --acento-txt: #04201c; --campo: #0f141b; --vazio: #f59e0b; --ok: #22c55e;
+  }
+  [data-tema=claro] {
+    --bg: #f4f6f9; --painel: #fff; --painel2: #f7f9fc; --borda: #dfe5ee; --txt: #111827; --sub: #5b6779;
+    --acento: #0d9488; --acento-txt: #fff; --campo: #fff; --vazio: #b45309; --ok: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--txt); height: 100vh; display: grid; grid-template-columns: 330px 1fr; overflow: hidden; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  /* lista */
+  aside { background: var(--painel); border-right: 1px solid var(--borda); display: flex; flex-direction: column; min-height: 0; }
+  .topo { padding: 18px 16px 12px; }
+  .marca { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--acento); color: var(--acento-txt); display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .marca b { font-size: 16px; } .marca small { display: block; color: var(--sub); font-size: 12px; margin-top: -2px; }
+  .busca { position: relative; }
+  .busca input { width: 100%; padding: 9px 12px 9px 34px; border-radius: 9px; border: 1px solid var(--borda); background: var(--campo); outline: none; }
+  .busca input:focus { border-color: var(--acento); }
+  .busca svg { position: absolute; left: 11px; top: 11px; width: 15px; height: 15px; color: var(--sub); }
+  .busca kbd { position: absolute; right: 9px; top: 8px; font: 11px Consolas, monospace; color: var(--sub); border: 1px solid var(--borda); border-radius: 5px; padding: 1px 5px; }
+  .lista { overflow-y: auto; padding: 4px 10px 16px; flex: 1; }
+  .cat { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--sub); font-weight: 600; margin: 14px 8px 6px; }
+  .item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 8px; }
+  .item:hover { background: var(--painel2); }
+  .item.ativo { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--txt); }
+  .item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .n { font-size: 11px; color: var(--sub); }
+  .item .meu { font-size: 10px; color: var(--acento); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+  .rodape { padding: 12px 16px; border-top: 1px solid var(--borda); display: flex; gap: 6px; flex-wrap: wrap; }
+  /* principal */
+  main { overflow-y: auto; padding: 26px 34px 40px; min-height: 0; }
+  .cab { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+  .cab h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; flex: 1; }
+  .cab .catTag { color: var(--sub); font-size: 13px; }
+  .grade { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 22px; align-items: start; }
+  .card { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 16px 18px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--sub); margin: 0 0 12px; font-weight: 600; }
+  label { display: block; font-size: 12.5px; color: var(--sub); margin: 0 0 4px; }
+  .campo { margin-bottom: 12px; }
+  .campo input, .campo select, textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borda); background: var(--campo); outline: none; }
+  .campo input:focus, textarea:focus, .campo select:focus { border-color: var(--acento); }
+  .opc { font-size: 11px; color: var(--sub); }
+  .previa { white-space: pre-wrap; font-size: 14.5px; line-height: 1.6; min-height: 120px; }
+  .previa .falta { color: var(--vazio); background: color-mix(in srgb, var(--vazio) 14%, transparent); border-radius: 4px; padding: 0 3px; }
+  .acoes { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .btn { border: 1px solid var(--borda); background: var(--painel2); padding: 7px 13px; border-radius: 8px; font-size: 13px; }
+  .btn:hover { border-color: var(--sub); }
+  a.btn { color: var(--txt); display: inline-flex; align-items: center; }
+  .btn.pri { background: var(--acento); color: var(--acento-txt); border-color: var(--acento); font-weight: 600; padding: 9px 18px; font-size: 14px; }
+  .btn.perigo:hover { border-color: #ef4444; color: #ef4444; }
+  .aviso { font-size: 12.5px; color: var(--vazio); }
+  .dica { font-size: 12.5px; color: var(--sub); margin-top: 14px; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ok); color: #fff; padding: 9px 18px; border-radius: 9px; font-weight: 600; opacity: 0; transition: .2s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  /* editor */
+  .editor textarea { min-height: 230px; font: 13.5px/1.55 "Cascadia Mono", Consolas, monospace; resize: vertical; }
+  .editor .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  code { font: 12.5px "Cascadia Mono", Consolas, monospace; background: var(--painel2); padding: 1px 5px; border-radius: 4px; }
+  .zd { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; padding: 4px 10px; border-radius: 7px; font-size: 13px;
+        background: color-mix(in srgb, var(--acento) 12%, transparent); border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent); }
+  .zd span { color: var(--sub); }
+  .modos { display: grid; grid-template-columns: 1fr 1fr; background: var(--campo); border: 1px solid var(--borda); border-radius: 9px; padding: 3px; margin-bottom: 10px; }
+  .modos button { border: 0; background: none; padding: 6px; border-radius: 7px; color: var(--sub); font-weight: 600; font-size: 13px; }
+  .modos button.on { background: var(--acento); color: var(--acento-txt); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips .zd { margin-top: 0; }
+  .chip { display: inline-flex; gap: 5px; align-items: center; padding: 4px 10px; border-radius: 7px; font-size: 13px; background: var(--painel2); border: 1px solid var(--borda); color: var(--sub); }
+  .chip b { color: var(--txt); }
+  .chip.p-alta b { color: var(--vazio); } .chip.p-urgente b { color: #ef4444; } .chip.p-baixa b { color: var(--ok); }
+  .abas { display: flex; gap: 4px; border-bottom: 1px solid var(--borda); margin: 4px 0 18px; }
+  .aba { border: 0; background: none; padding: 9px 16px; color: var(--sub); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .aba.on { color: var(--txt); border-bottom-color: var(--acento); }
+  .chk { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; cursor: pointer; margin: 0; color: var(--txt); font-size: 14px; }
+  .chk:hover { background: var(--painel2); }
+  .chk input { margin-top: 3px; accent-color: var(--acento); width: 16px; height: 16px; flex: none; }
+  .chk.feito span { color: var(--sub); text-decoration: line-through; }
+  .causa { display: block; border: 1px solid var(--borda); border-radius: 9px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; color: var(--txt); }
+  .causa:hover { border-color: var(--sub); }
+  .causa.on { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, transparent); }
+  .causa b { display: block; font-size: 14px; } .causa small { color: var(--sub); font-size: 12.5px; }
+  .causa input { display: none; }
+  .progresso { height: 6px; background: var(--painel2); border-radius: 3px; overflow: hidden; margin: 4px 0 12px; }
+  .progresso div { height: 100%; background: var(--acento); transition: width .2s; }
+  .links a { display: block; color: var(--acento); text-decoration: none; padding: 4px 0; font-size: 13.5px; }
+  .links a:hover { text-decoration: underline; }
+  .pilha { display: grid; gap: 16px; }
+  .nota { font: 13px/1.6 "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; }
+  .iaBtn { width: 100%; margin-bottom: 10px; padding: 8px; font-weight: 600; border-color: color-mix(in srgb, var(--acento) 45%, transparent); background: color-mix(in srgb, var(--acento) 12%, transparent); }
+  .passo { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; font-weight: 600; }
+  .passo i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: var(--acento-txt); font-size: 13px; flex: none; }
+  .ia textarea { min-height: 150px; resize: vertical; font-size: 13.5px; line-height: 1.5; }
+  .ia ul { margin: 4px 0 0; padding-left: 20px; } .ia li { margin: 3px 0; }
+  .erro { color: #ef4444; font-size: 13px; }
+  .vazioMsg { color: var(--sub); padding: 30px 8px; text-align: center; }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; overflow: auto; height: auto; } aside { max-height: 45vh; } .grade { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="topo">
+    <div class="marca"><div class="logo">TI</div><div><b>Central de chamados</b><small>triagem, diagnóstico e resposta</small></div></div>
+    <div class="modos"><button data-m="atend">Atendimento</button><button data-m="modelos">Modelos</button></div>
+    <button class="btn iaBtn" id="bIA">✨ Analisar chamado com IA</button>
+    <div class="busca">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.7 10.3a6 6 0 1 0-1.4 1.4l3.6 3.6 1.4-1.4-3.6-3.6ZM6.5 11a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"/></svg>
+      <input id="busca" placeholder="Buscar resposta..." autocomplete="off"><kbd>Ctrl K</kbd>
+    </div>
+  </div>
+  <nav class="lista" id="lista"></nav>
+  <div class="rodape">
+    <button class="btn" id="bNova">+ Nova</button>
+    <button class="btn" id="bExportar" title="Salvar uma cópia das suas respostas">Backup</button>
+    <button class="btn" id="bImportar" title="Restaurar um backup">Restaurar</button>
+    <button class="btn" id="bTema" title="Tema claro/escuro">◐</button>
+    <input type="file" id="arquivo" accept=".json" hidden>
+  </div>
+</aside>
+<main id="principal"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* Base de atendimento por subcategoria do Zendesk.
+   p = perguntas de triagem (vão para o usuário)
+   k = checklist de diagnóstico (interno, só para a TI)
+   r = resoluções: c = causa, s = o que foi feito (nota interna), u = frase para o usuário (aceita {{Campo}})
+   b = notas da BaseTI relacionadas                                                                        */
+const ATEND = [
+  // ===================================================================== Hardware
+  { id: 'hw-pc', cat: 'Hardware', sub: 'Computador / Notebook', tipo: 'Incidente', prio: 'Normal',
+    kw: 'lento travando trava nao liga desliga tela azul barulho quente esquentando bateria carregador notebook pc computador',
+    p: ['Qual o nome ou a etiqueta do computador?', 'O que acontece exatamente? Aparece alguma mensagem?', 'Desde quando acontece? Começou depois de alguma mudança (atualização, programa novo, queda)?', 'Acontece sempre ou só de vez em quando?', 'Você consegue trabalhar ou está parado?'],
+    k: ['Rodar o Raio-X: nota, disco, RAM, estabilidade e drivers', 'Espaço livre no C: (abaixo de 10% deixa tudo lento)', 'Gerenciador de Tarefas: algum processo usando muita CPU, RAM ou disco?', 'Windows Update pendente ou reinicialização pendente (tempo ligado alto)', 'Confiabilidade do Windows: travamentos e tela azul recentes', 'Saúde do SSD e da bateria (Raio-X)', 'Agente Cyber Opus ativo e antivírus em dia', 'Se for hardware: ver garantia ou seguro antes de abrir o equipamento'],
+    r: [
+      { c: 'Disco cheio', s: 'Liberado espaço no disco (temporários, Downloads, lixeira, OneDrive "liberar espaço").', u: 'O disco do seu computador estava quase cheio, e por isso ele estava lento. Liberei espaço e já está normal.' },
+      { c: 'Atualização ou reinício pendente', s: 'Instaladas as atualizações pendentes e reiniciado.', u: 'Instalei as atualizações pendentes e reiniciei o computador.' },
+      { c: 'Programas pesados na inicialização', s: 'Desativados ou removidos programas da inicialização.', u: 'Removi programas que abriam junto com o Windows e deixavam o computador lento.' },
+      { c: 'Driver com problema', s: 'Driver atualizado pelo site do fabricante.', u: 'Atualizei o driver {{Do quê|de vídeo|do Wi-Fi|de áudio|do chipset}} do seu computador e o problema foi resolvido.' },
+      { c: 'Pouca memória RAM', s: 'Memória insuficiente para o uso. Solicitado upgrade (conferir slot livre no Raio-X).', u: 'O computador está com pouca memória para o que você usa. Vou solicitar um upgrade de memória e te aviso quando chegar.' },
+      { c: 'Superaquecimento', s: 'Limpeza interna (poeira, ventoinha) e troca de pasta térmica.', u: 'O notebook estava esquentando demais por causa de poeira. Fizemos a limpeza e ele voltou ao normal.' },
+      { c: 'Bateria desgastada', s: 'Saúde da bateria baixa (Raio-X). Solicitada troca.', u: 'A bateria do notebook está desgastada e não segura mais carga como antes. Vou solicitar a troca.' },
+      { c: 'Defeito de hardware', s: 'Defeito identificado. Equipamento encaminhado para assistência/seguro.', u: 'Identifiquei um defeito no {{Peça|SSD|bateria|tela|teclado|placa-mãe|carregador}}, e o equipamento vai precisar ir para a assistência. Te aviso sobre os próximos passos.' },
+    ], b: ['procedimentos/diagnostico-rapido.md', 'solucoes/powershell-execucao-de-scripts-desabilitada.md'] },
+
+  { id: 'hw-monitor', cat: 'Hardware', sub: 'Monitor', tipo: 'Incidente', prio: 'Normal',
+    kw: 'tela preta sem sinal monitor segundo monitor hdmi displayport dock imagem',
+    p: ['O monitor liga (a luz acende)?', 'Aparece alguma mensagem, como "sem sinal"?', 'É notebook com monitor externo ou computador de mesa?', 'O problema é em um monitor só?'],
+    k: ['Cabo (HDMI, DisplayPort, USB-C) firme nos dois lados', 'Testar outro cabo e outra porta', 'Entrada certa no menu do monitor', 'Win+P e Configurações > Vídeo > Detectar', 'Driver de vídeo atualizado', 'Dock ou adaptador USB-C funcionando', 'Testar o monitor em outro computador'],
+    r: [
+      { c: 'Cabo solto ou com defeito', s: 'Cabo do monitor trocado.', u: 'O problema era o cabo do monitor. Troquei e já está funcionando.' },
+      { c: 'Entrada errada no monitor', s: 'Ajustada a entrada de vídeo no menu do monitor.', u: 'O monitor estava na entrada errada. Já ajustei.' },
+      { c: 'Configuração de tela do Windows', s: 'Ajustado modo de projeção/detecção de vídeo.', u: 'Ajustei a configuração de tela do Windows e o monitor voltou a aparecer.' },
+      { c: 'Driver de vídeo', s: 'Driver de vídeo atualizado.', u: 'Atualizei o driver de vídeo e o monitor voltou a funcionar.' },
+      { c: 'Dock ou adaptador com defeito', s: 'Dock/adaptador substituído.', u: 'O adaptador do monitor estava com defeito. Troquei e já está funcionando.' },
+      { c: 'Monitor com defeito', s: 'Monitor com defeito. Providenciada substituição.', u: 'O monitor está com defeito. Vou providenciar outro {{Quando|hoje|amanhã|assim que chegar}}.' },
+    ] },
+
+  { id: 'hw-impressora', cat: 'Hardware', sub: 'Impressora / Scanner', tipo: 'Incidente', prio: 'Normal',
+    kw: 'imprimir impressao impressora scanner digitalizar escanear fila papel toner atolado',
+    p: ['Qual impressora (local ou nome)?', 'Aparece alguma mensagem no computador ou no painel da impressora?', 'Outras pessoas conseguem imprimir nela?', 'O problema é para imprimir, digitalizar ou os dois?'],
+    k: ['Impressora ligada, com papel e sem erro no painel', 'Outras pessoas imprimem? Se não: impressora ou rede. Se sim: computador do usuário', 'Ping no IP da impressora', 'Fila de impressão travada (limpar a fila e reiniciar o Spooler)', 'Impressora padrão certa no computador', 'Reinstalar o driver pelo site do fabricante', 'Scanner: pasta ou e-mail de destino e conta SMTP da impressora'],
+    r: [
+      { c: 'Fila de impressão travada', s: 'Fila limpa e serviço Spooler reiniciado.', u: 'A fila de impressão estava travada. Limpei e já está imprimindo.' },
+      { c: 'Impressora padrão errada', s: 'Ajustada a impressora padrão.', u: 'O computador estava mandando para outra impressora. Já ajustei.' },
+      { c: 'Driver ou instalação', s: 'Impressora removida e reinstalada com driver do fabricante.', u: 'Reinstalei a impressora no seu computador e já está funcionando.' },
+      { c: 'Impressora sem rede', s: 'Impressora tinha perdido a rede/IP. Conexão restabelecida.', u: 'A impressora tinha perdido a conexão com a rede. Já normalizou.' },
+      { c: 'Papel, toner ou erro no painel', s: 'Resolvido problema físico na impressora.', u: 'A impressora estava com {{Problema|papel atolado|toner acabando|erro no painel}}. Já resolvemos.' },
+      { c: 'Digitalização sem destino', s: 'Ajustado destino da digitalização (pasta/e-mail/SMTP).', u: 'Ajustei o envio da digitalização e já está chegando no {{Destino|seu e-mail|na pasta}}.' },
+    ] },
+
+  { id: 'hw-voip', cat: 'Hardware', sub: 'Telefone / VoIP', tipo: 'Incidente', prio: 'Normal',
+    kw: 'telefone ramal voip sem tom ligacao audio pabx',
+    p: ['Qual o ramal?', 'Está sem tom, não liga, não recebe ou o áudio está ruim?', 'O telefone acende?'],
+    k: ['Cabo de rede e energia (PoE) do aparelho', 'O ramal aparece registrado na tela?', 'Testar em outro ponto de rede', 'Ver no PABX ou na operadora se o ramal está registrado', 'Reiniciar o aparelho'],
+    r: [
+      { c: 'Cabo ou ponto de rede', s: 'Cabo/ponto do telefone corrigido.', u: 'O telefone estava com o cabo solto. Já está funcionando.' },
+      { c: 'Ramal sem registro', s: 'Ramal registrado novamente.', u: 'O ramal tinha perdido o registro. Já normalizou.' },
+      { c: 'Falha da operadora', s: 'Falha na operadora, resolvida por ela.', u: 'Era uma falha da operadora, que já foi resolvida.' },
+      { c: 'Aparelho com defeito', s: 'Aparelho com defeito. Troca providenciada.', u: 'O aparelho está com defeito. Vamos trocar {{Quando|hoje|amanhã|assim que chegar}}.' },
+    ] },
+
+  { id: 'hw-perif', cat: 'Hardware', sub: 'Periféricos (mouse, teclado)', tipo: 'Incidente', prio: 'Baixa',
+    kw: 'mouse teclado headset fone webcam camera usb bluetooth sem fio pilha',
+    p: ['Qual equipamento (mouse, teclado, headset, webcam)?', 'É com fio ou sem fio?', 'Parou de vez ou falha às vezes?'],
+    k: ['Pilha ou bateria carregada', 'Outra porta USB', 'Receptor USB conectado', 'Bluetooth pareado', 'Testar em outro computador'],
+    r: [
+      { c: 'Pilha ou bateria', s: 'Pilha/bateria trocada.', u: 'Era a pilha do {{Item|mouse|teclado|headset}}. Trocamos e está funcionando.' },
+      { c: 'Porta USB', s: 'Trocado para outra porta USB.', u: 'Troquei a porta USB e voltou a funcionar.' },
+      { c: 'Equipamento com defeito', s: 'Periférico substituído.', u: 'O {{Item|mouse|teclado|headset|webcam}} estava com defeito. Já separei um novo para você. Pode retirar {{Onde|na TI|na recepção}}.' },
+    ] },
+
+  // ===================================================================== Rede & Conectividade
+  { id: 'rede-internet', cat: 'Rede & Conectividade', sub: 'Sem acesso à internet', tipo: 'Incidente', prio: 'Alta',
+    kw: 'sem internet caiu internet fora do ar sem conexao rede',
+    p: ['É só no seu computador ou mais pessoas estão sem internet?', 'Você está no cabo ou no Wi-Fi?', 'Em qual local ou sala?', 'Aparece alguma mensagem?'],
+    k: ['Mais gente sem internet? Ver link, roteador e firewall', 'Só ele? Ver cabo, Wi-Fi e IP', 'ipconfig: IP 169.254.x.x = não pegou IP (DHCP)', 'Ping no gateway, em 8.8.8.8 e num site pelo nome (DNS)', 'Status do link com a operadora e no firewall', 'Renovar IP / reiniciar o adaptador', 'VPN ou proxy travados'],
+    r: [
+      { c: 'Queda da operadora', s: 'Queda do link da operadora. Normalizado.', u: 'Foi uma queda do link da operadora, que já foi normalizada.' },
+      { c: 'Cabo ou ponto de rede', s: 'Cabo de rede trocado.', u: 'O cabo de rede estava com problema. Já trocamos.' },
+      { c: 'Sem IP (DHCP)', s: 'Computador sem IP. Renovado o endereço/corrigido DHCP.', u: 'O computador não estava recebendo endereço de rede. Já corrigi.' },
+      { c: 'DNS ou configuração de rede', s: 'Corrigida configuração de rede/DNS.', u: 'Corrigi a configuração de rede do seu computador e a internet voltou.' },
+      { c: 'Equipamento de rede travado', s: 'Equipamento de rede reiniciado.', u: 'O equipamento de rede {{Local}} travou. Reiniciamos e já normalizou.' },
+    ] },
+
+  { id: 'rede-lenta', cat: 'Rede & Conectividade', sub: 'Rede lenta / instável', tipo: 'Incidente', prio: 'Normal',
+    kw: 'internet lenta devagar caindo instavel oscilando',
+    p: ['É lento em tudo ou em algum sistema ou site específico?', 'Acontece em algum horário específico?', 'Você está no cabo ou no Wi-Fi?', 'Mais pessoas estão reclamando?'],
+    k: ['Teste de velocidade no computador dele e em outro', 'Wi-Fi: sinal e canal (analisador do Raio-X)', 'Consumo do link no firewall (alguém baixando ou atualizando?)', 'Perda de pacotes: ping -t no gateway', 'Placa de rede em 100 Mbps (cabo ruim)', 'Economia de energia do Wi-Fi'],
+    r: [
+      { c: 'Wi-Fi fraco ou canal congestionado', s: 'Ajustado canal/posição do AP.', u: 'O sinal do Wi-Fi onde você fica estava fraco. Ajustei e a conexão melhorou.' },
+      { c: 'Link sobrecarregado', s: 'Link saturado. Identificado e controlado o consumo.', u: 'O link de internet estava sobrecarregado {{Motivo|por atualizações|por downloads grandes|pelo backup}}. Já normalizou.' },
+      { c: 'Cabo ruim', s: 'Cabo trocado (estava negociando velocidade baixa).', u: 'Troquei o cabo de rede, que estava limitando a velocidade.' },
+      { c: 'Instabilidade da operadora', s: 'Instabilidade da operadora, resolvida por ela.', u: 'Era instabilidade da operadora, que já foi resolvida.' },
+    ] },
+
+  { id: 'rede-vpn', cat: 'Rede & Conectividade', sub: 'VPN', tipo: 'Incidente', prio: 'Normal',
+    kw: 'vpn forticlient fortinet acesso remoto home office conectar de casa',
+    p: ['Você está tentando conectar de casa ou de fora da empresa?', 'Aparece alguma mensagem de erro ao conectar?', 'É a primeira vez que usa ou já funcionava antes?'],
+    k: ['FortiClient instalado e atualizado', 'Usuário no grupo da VPN (firewall/AD)', 'Senha expirada ou conta bloqueada', 'MFA ou token funcionando', 'Internet dele funciona sem a VPN?', 'Rede de onde ele está bloqueia VPN (hotel, rede pública)?', 'Reinstalar o adaptador virtual do Fortinet'],
+    r: [
+      { c: 'Sem permissão de VPN', s: 'Usuário adicionado ao grupo da VPN.', u: 'Seu usuário ainda não tinha acesso à VPN. Já liberei.' },
+      { c: 'Senha expirada', s: 'Senha expirada. Redefinida.', u: 'Sua senha tinha expirado, e por isso a VPN não conectava. Já está resolvido.' },
+      { c: 'Programa da VPN com problema', s: 'FortiClient reinstalado/atualizado.', u: 'Reinstalei o programa da VPN e já está conectando.' },
+      { c: 'Rede bloqueia VPN', s: 'Rede de origem do usuário bloqueia VPN.', u: 'A rede de onde você está conectando bloqueia a VPN. Em outra rede, como a internet do celular, ela deve funcionar.' },
+    ] },
+
+  { id: 'rede-ponto', cat: 'Rede & Conectividade', sub: 'Switch / Ponto de rede', tipo: 'Incidente', prio: 'Normal',
+    kw: 'ponto de rede tomada de rede cabo switch porta rj45 mesa',
+    p: ['Qual a sala ou mesa, e o número da tomada de rede (se tiver)?', 'É um ponto novo ou parou de funcionar?'],
+    k: ['Testar com notebook e outro cabo', 'Achar a porta no patch panel e no switch', 'Luz de link no switch', 'Porta desativada ou VLAN errada', 'Testador de cabo', 'Switch travado ou sem energia'],
+    r: [
+      { c: 'Cabo (patch cord)', s: 'Cabo trocado.', u: 'Troquei o cabo e o ponto voltou a funcionar.' },
+      { c: 'Porta do switch', s: 'Ajustada porta/VLAN no switch.', u: 'Ajustei a porta no equipamento de rede e o ponto voltou a funcionar.' },
+      { c: 'Ponto danificado', s: 'Ponto danificado. Agendado reparo.', u: 'O ponto de rede está danificado e precisa ser refeito. Vou agendar o reparo e te aviso.' },
+      { c: 'Ponto novo instalado', s: 'Ponto novo instalado e testado.', u: 'O ponto de rede novo já está instalado e funcionando.' },
+    ] },
+
+  { id: 'rede-wifi', cat: 'Rede & Conectividade', sub: 'Wi-Fi', tipo: 'Incidente', prio: 'Normal',
+    kw: 'wifi wi-fi wireless sem fio nao conecta cai desconecta sinal fraco vaio realtek',
+    p: ['Qual a rede Wi-Fi e em que local?', 'Não conecta, cai ou está lento?', 'Acontece com outros aparelhos (celular) também?', 'Qual o computador?'],
+    k: ['Outros aparelhos conectam? Se não: AP ou roteador', 'Raio-X: driver do Wi-Fi, sinal e canal', 'Esquecer a rede e conectar de novo', 'Economia de energia do Wi-Fi em desempenho máximo e ASPM desligado', 'A senha da rede mudou?', 'VAIO com Realtek 8852BE: defeito conhecido, vai para assistência/seguro'],
+    r: [
+      { c: 'Driver desatualizado', s: 'Driver do Wi-Fi atualizado pelo site do fabricante.', u: 'Atualizei o driver do Wi-Fi do seu computador e a conexão voltou ao normal.' },
+      { c: 'Economia de energia', s: 'Economia de energia do adaptador sem fio ajustada para desempenho máximo.', u: 'Ajustei uma configuração de energia que desligava o Wi-Fi. Pode testar e me avisar se cair de novo?' },
+      { c: 'Perfil da rede corrompido', s: 'Perfil Wi-Fi excluído e recriado.', u: 'Refiz a conexão com a rede Wi-Fi e já está funcionando.' },
+      { c: 'Sinal fraco no local', s: 'Sinal fraco. Ajustado AP / avaliado novo ponto.', u: 'O sinal do Wi-Fi nesse local estava fraco. {{Ação|Já ajustamos o equipamento.|Vamos avaliar colocar mais um ponto de Wi-Fi.}}' },
+      { c: 'Placa de Wi-Fi com defeito', s: 'Placa Wi-Fi com defeito (driver e energia já descartados). Encaminhado para assistência/seguro.', u: 'A placa de Wi-Fi do notebook está com defeito, e ele vai precisar ir para a assistência. Te aviso sobre os próximos passos.' },
+    ] },
+
+  { id: 'rede-starlink', cat: 'Rede & Conectividade', sub: 'Starlink / Conectividade em campo', tipo: 'Incidente', prio: 'Alta',
+    kw: 'starlink obra campo antena canteiro internet da obra',
+    p: ['Qual obra ou local?', 'Está sem internet nenhuma ou instável?', 'A antena tem algum obstáculo ou foi mudada de lugar?', 'As luzes do roteador estão acesas?'],
+    k: ['App Starlink: status, obstruções e alertas', 'Energia da antena e do roteador', 'Cabo da antena (dano, dobra)', 'Reiniciar o roteador Starlink', 'Assinatura ativa e fatura em dia', 'Instabilidade regional do serviço'],
+    r: [
+      { c: 'Obstrução da antena', s: 'Antena reposicionada.', u: 'A antena estava com obstrução. Reposicionamos e a conexão normalizou.' },
+      { c: 'Energia ou cabo', s: 'Corrigida energia/cabo da antena.', u: 'Era um problema de energia ou de cabo da antena. Já foi resolvido.' },
+      { c: 'Roteador travado', s: 'Roteador reiniciado.', u: 'Reiniciamos o equipamento e a internet da obra voltou.' },
+      { c: 'Instabilidade do serviço', s: 'Instabilidade do próprio Starlink.', u: 'Era uma instabilidade do próprio serviço Starlink, que já normalizou.' },
+    ] },
+
+  // ===================================================================== Servidor & Storage
+  { id: 'srv-fora', cat: 'Servidor & Storage', sub: 'Servidor fora do ar', tipo: 'Incidente', prio: 'Urgente',
+    kw: 'servidor fora do ar sistema nao abre pasta de rede nao abre unidade de rede caiu',
+    p: ['Qual sistema ou pasta não abre?', 'Aparece alguma mensagem?', 'Mais pessoas estão com o mesmo problema?'],
+    k: ['Ping e acesso remoto ao servidor', 'Serviço específico parado (services.msc)', 'Espaço em disco do servidor', 'Visualizador de Eventos (Sistema e Aplicativo)', 'Virtualização: a VM está ligada?', 'Energia e nobreak', 'Avisar os usuários afetados (modelo "Instabilidade geral")'],
+    r: [
+      { c: 'Serviço parado', s: 'Serviço reiniciado.', u: 'Um serviço do servidor parou. Já reiniciamos e está tudo funcionando.' },
+      { c: 'Disco cheio no servidor', s: 'Liberado espaço no servidor.', u: 'O servidor estava sem espaço. Já liberamos e ele voltou ao normal.' },
+      { c: 'Queda de energia', s: 'Servidor caiu por falta de energia. Religado e conferido.', u: 'Houve uma queda de energia que derrubou o servidor. Ele já está de volta.' },
+      { c: 'Reinício para atualização', s: 'Servidor reiniciou para atualização.', u: 'O servidor reiniciou para atualização e já está no ar de novo.' },
+    ] },
+
+  { id: 'srv-backup', cat: 'Servidor & Storage', sub: 'Backup', tipo: 'Tarefa', prio: 'Alta',
+    kw: 'backup restaurar recuperar arquivo apagado sumiu versao anterior perdi',
+    p: ['Qual arquivo ou pasta precisa ser recuperado?', 'Onde ele ficava (caminho ou pasta)?', 'De qual data você precisa (antes de quando ele foi alterado ou apagado)?'],
+    k: ['Primeiro: lixeira do Windows', 'Lixeira do OneDrive/SharePoint (até 93 dias) e histórico de versões', 'Cyber Protect: restaurar do backup (console cyber.opustech.com.br)', 'Restaurar em pasta separada, para não sobrescrever nada', 'Conferir com o usuário antes de substituir', 'Falha de backup: ver alertas no console'],
+    r: [
+      { c: 'Recuperado da lixeira', s: 'Arquivo restaurado da lixeira.', u: 'Encontrei {{Arquivo ou pasta}} na lixeira e já restaurei no lugar original.' },
+      { c: 'Versão anterior', s: 'Restaurada versão anterior pelo histórico de versões.', u: 'Voltei {{Arquivo}} para a versão de {{Data}}. Pode conferir?' },
+      { c: 'Restaurado do backup', s: 'Restaurado do backup (Cyber Protect).', u: 'Restaurei {{Arquivo ou pasta}} do backup de {{Data}}. Está em {{Onde}}. Pode conferir?' },
+      { c: 'Não encontrado', s: 'Arquivo não encontrado em nenhum backup.', u: 'Infelizmente não encontrei {{Arquivo}} nos backups disponíveis. {{Motivo|O arquivo não estava numa pasta com backup.|Já tinha passado o prazo que o backup guarda.}}' },
+    ] },
+
+  { id: 'srv-disco', cat: 'Servidor & Storage', sub: 'Espaço em disco', tipo: 'Incidente', prio: 'Alta',
+    kw: 'espaco em disco disco cheio sem espaco armazenamento',
+    p: ['Em qual computador, servidor ou pasta aparece a falta de espaço?', 'Aparece alguma mensagem?'],
+    k: ['TreeSize ou WinDirStat para achar o que ocupa espaço', 'Logs, temporários, lixeira e atualizações antigas (Limpeza de Disco)', 'Cópias de sombra ou backup local ocupando espaço', 'OneDrive com tudo "sempre manter neste dispositivo"', 'Avaliar aumentar o disco (VM) ou trocar o SSD'],
+    r: [
+      { c: 'Arquivos temporários', s: 'Removidos temporários/logs.', u: 'Liberei espaço apagando arquivos temporários. Já está normal.' },
+      { c: 'OneDrive guardando tudo no PC', s: 'OneDrive ajustado para liberar espaço (arquivos sob demanda).', u: 'Ajustei o OneDrive para não guardar tudo no computador, e isso liberou espaço.' },
+      { c: 'Disco pequeno', s: 'Disco insuficiente. Solicitado aumento/troca.', u: 'O disco está pequeno para o volume de arquivos. {{Ação|Vamos aumentar o espaço.|Vou solicitar um disco maior.}}' },
+    ] },
+
+  { id: 'srv-vm', cat: 'Servidor & Storage', sub: 'Virtualização (VM)', tipo: 'Incidente', prio: 'Alta',
+    kw: 'vm maquina virtual hyper-v vmware virtualizacao host',
+    p: ['Qual máquina virtual ou sistema?', 'O que está acontecendo?'],
+    k: ['Estado da VM no hypervisor', 'Recursos do host: CPU, RAM e disco (datastore cheio)', 'Snapshots antigos ocupando espaço', 'Console da VM: travada em atualização ou tela azul?', 'Logs do host'],
+    r: [
+      { c: 'VM travada ou desligada', s: 'VM reiniciada.', u: 'A máquina virtual {{Nome}} travou. Reiniciamos e já está funcionando.' },
+      { c: 'Falta de recurso no host', s: 'Ajustados recursos do host.', u: 'O servidor estava sem recursos. Já ajustamos e normalizou.' },
+      { c: 'Armazenamento ou snapshot', s: 'Removidos snapshots / liberado datastore.', u: 'Ajustamos o armazenamento do servidor e o sistema voltou.' },
+    ] },
+
+  // ===================================================================== Acesso & Segurança
+  { id: 'ac-usuario', cat: 'Acesso & Segurança', sub: 'Criação de usuário', tipo: 'Tarefa', prio: 'Normal',
+    kw: 'novo usuario funcionario novo colaborador admissao criar conta email novo onboarding',
+    p: ['Nome completo do colaborador', 'Cargo e setor', 'Empresa (Grupo Gadens, Make It...)', 'Data de início', 'Quais acessos ele precisa (pastas, sistemas, listas de e-mail, caixas compartilhadas)?', 'Ele vai precisar de computador ou notebook?'],
+    k: ['Criar no AD, na OU certa (quem manda no e-mail é o AD)', 'Aguardar a sincronização do Entra Connect', 'Atribuir a licença no Microsoft 365', 'Grupos de segurança e pastas', 'Listas de distribuição e caixas compartilhadas', 'Sistemas externos (ex.: Approvo): pedir ao fornecedor', 'Preparar o equipamento (agente Cyber Opus, Raio-X)', 'Senha provisória com troca no primeiro login. Passar pessoalmente ou pelo Teams, nunca no chamado'],
+    r: [
+      { c: 'Usuário criado com todos os acessos', s: 'Usuário criado no AD, licença atribuída, grupos e acessos liberados.', u: 'O usuário de {{Nome do colaborador}} já está criado, com o e-mail {{E-mail}}, e os acessos pedidos foram liberados. Os dados de acesso foram passados {{Por onde|para o gestor|pessoalmente|pelo Teams}}.' },
+      { c: 'Criado, falta sistema externo', s: 'Usuário criado. Acesso a sistema externo solicitado ao fornecedor.', u: 'O usuário de {{Nome do colaborador}} já está criado ({{E-mail}}). O acesso ao {{Sistema}} foi pedido ao fornecedor, e te aviso quando liberarem.' },
+    ], b: ['solucoes/email-ad-exchange-sincronizacao.md', 'procedimentos/email-para-plataforma-smtp.md'] },
+
+  { id: 'ac-senha', cat: 'Acesso & Segurança', sub: 'Reset de senha', tipo: 'Tarefa', prio: 'Alta',
+    kw: 'senha esqueci senha bloqueado bloqueada expirou trocar senha reset',
+    p: ['Qual o seu usuário ou e-mail?', 'É a senha do Windows/e-mail ou de outro sistema?', 'Aparece que a conta está bloqueada?'],
+    k: ['Confirmar a identidade (ligar ou Teams). Não redefinir a pedido de terceiro sem confirmar', 'Redefinir no AD (sincroniza) e marcar "trocar no próximo logon"', 'Desbloquear a conta se estiver bloqueada', 'Passar a senha provisória por outro canal, nunca no chamado', 'Se usa MFA: revisar os métodos'],
+    r: [
+      { c: 'Senha esquecida', s: 'Senha redefinida com troca obrigatória no próximo logon.', u: 'Sua senha foi redefinida. Te passei a senha provisória pelo {{Por onde|Teams|telefone|pessoalmente}}. No primeiro acesso, o sistema vai pedir para você criar uma senha nova.' },
+      { c: 'Conta bloqueada', s: 'Conta desbloqueada (excesso de tentativas).', u: 'Sua conta estava bloqueada por várias tentativas de senha. Já desbloqueei e você pode entrar normalmente.' },
+      { c: 'Senha expirada', s: 'Senha expirada. Redefinida.', u: 'Sua senha tinha expirado. Já está resolvido, e no próximo acesso o sistema vai pedir uma senha nova.' },
+    ] },
+
+  { id: 'ac-permissao', cat: 'Acesso & Segurança', sub: 'Permissão de acesso', tipo: 'Tarefa', prio: 'Normal',
+    kw: 'acesso permissao pasta sharepoint liberar acesso sem acesso negado',
+    p: ['Qual pasta, site ou sistema?', 'Você precisa só ver (leitura) ou também editar?', 'Quem aprova esse acesso (gestor ou dono da pasta)?'],
+    k: ['Aprovação do gestor ou dono da pasta', 'Dar acesso por grupo, não por pessoa', 'SharePoint: membro do site x compartilhamento avulso', 'Pasta de rede: grupo no AD (o usuário precisa relogar)', 'Confirmar com o usuário'],
+    r: [
+      { c: 'Acesso liberado', s: 'Acesso concedido via grupo.', u: 'Liberei seu acesso a {{Pasta ou sistema}} com permissão de {{Permissão|edição|leitura}}. Pode levar alguns minutos para aparecer.' },
+      { c: 'Precisa de aprovação', s: 'Aguardando aprovação do responsável.', u: 'Para liberar o acesso a {{Pasta ou sistema}}, preciso da aprovação do(a) {{Responsável}}. Já pedi e te aviso.' },
+      { c: 'Acesso removido', s: 'Acesso removido conforme solicitado.', u: 'O acesso de {{Quem}} a {{Pasta ou sistema}} foi removido.' },
+    ] },
+
+  { id: 'ac-seguranca', cat: 'Acesso & Segurança', sub: 'Antivírus / Segurança', tipo: 'Incidente', prio: 'Alta',
+    kw: 'virus antivirus golpe phishing email suspeito link hacker invadido ameaca alerta cyber protect anydesk',
+    p: ['O que apareceu na tela? Pode mandar um print?', 'Você clicou em algum link ou abriu algum anexo?', 'Digitou sua senha em algum site depois de abrir um e-mail?'],
+    k: ['Suspeita real: tirar a máquina da rede', 'Console Cyber Protect: detecções e quarentena', 'Se digitou a senha: trocar a senha, encerrar sessões, revisar MFA e regras de encaminhamento da caixa', 'E-mail de golpe: bloquear remetente/domínio e ver no rastreamento do Exchange quem mais recebeu', 'Varredura completa'],
+    r: [
+      { c: 'Falso positivo', s: 'Alerta analisado: falso positivo.', u: 'Verifiquei o alerta e não era nada perigoso. Pode continuar usando normalmente.' },
+      { c: 'Ameaça removida', s: 'Ameaça detectada e removida pelo antivírus. Varredura completa feita.', u: 'O antivírus bloqueou uma ameaça e ela já foi removida. Seu computador está seguro.' },
+      { c: 'E-mail de golpe', s: 'Phishing. Remetente bloqueado, mensagem removida das caixas.', u: 'Obrigado por avisar! Esse e-mail é golpe. Não clique em nenhum link e pode apagar. Já bloqueei o remetente.' },
+      { c: 'Senha pode ter vazado', s: 'Senha trocada, sessões encerradas, MFA e encaminhamentos revisados.', u: 'Por segurança, troquei sua senha, porque ela pode ter sido capturada. Te passei a senha nova pelo {{Por onde|Teams|telefone|pessoalmente}}.' },
+    ], b: ['solucoes/anydesk-bloqueado-pede-admin.md', 'procedimentos/cyber-opus-instalar-agente.md'] },
+
+  // ===================================================================== Manutenção Preventiva
+  { id: 'mp-limpeza', cat: 'Manutenção Preventiva', sub: 'Limpeza / conservação', tipo: 'Tarefa', prio: 'Baixa',
+    kw: 'manutencao preventiva limpeza poeira conservacao revisao',
+    p: ['Qual o melhor dia e horário para a manutenção?'],
+    k: ['Agendar com o usuário', 'Rodar o Raio-X antes (para comparar)', 'Limpeza física: poeira, ventoinha e teclado', 'Atualizações do Windows, Office e drivers', 'Limpeza de disco', 'Conferir agente Cyber Opus e antivírus', 'Rodar o Raio-X depois'],
+    r: [
+      { c: 'Manutenção concluída', s: 'Manutenção preventiva feita: limpeza, atualizações e verificação geral.', u: 'A manutenção do seu computador foi concluída: limpeza, atualizações e verificação geral. Está tudo certo.' },
+      { c: 'Encontrado um problema', s: 'Problema encontrado durante a manutenção.', u: 'Durante a manutenção, encontrei {{Problema}}. {{Próximo passo}}' },
+    ] },
+
+  { id: 'mp-troca', cat: 'Manutenção Preventiva', sub: 'Substituição de equipamento', tipo: 'Tarefa', prio: 'Normal',
+    kw: 'trocar notebook troca de computador equipamento novo substituir',
+    p: ['Qual equipamento será substituído e por quê?', 'Quando você pode fazer a troca?', 'Tem arquivos salvos só no computador (fora do OneDrive)?'],
+    k: ['OneDrive sincronizado / backup antes', 'Preparar o equipamento novo (pendrive, agente Cyber Opus, Office, impressoras)', 'Migrar arquivos e favoritos', 'Termo de responsabilidade', 'Equipamento antigo: formatar e atualizar o inventário'],
+    r: [
+      { c: 'Substituído', s: 'Equipamento substituído e arquivos migrados.', u: 'O {{Equipamento}} novo já está pronto e com seus arquivos. Pode retirar {{Onde|na TI|na recepção}} quando puder.' },
+      { c: 'Aguardando o equipamento', s: 'Aguardando chegada do equipamento.', u: 'O equipamento novo ainda está a caminho. A previsão é {{Previsão}}. Te aviso quando chegar.' },
+    ], b: ['procedimentos/clonar-pendrive.md'] },
+
+  { id: 'mp-inventario', cat: 'Manutenção Preventiva', sub: 'Inventário de ativos', tipo: 'Tarefa', prio: 'Baixa',
+    kw: 'inventario patrimonio etiqueta numero de serie ativo',
+    p: ['Você pode me mandar uma foto da etiqueta que fica embaixo do equipamento?', 'Quem é o responsável pelo equipamento?'],
+    k: ['Rodar o Raio-X / painel da frota (série, modelo e configuração)', 'Atualizar a planilha de inventário', 'Etiqueta de patrimônio', 'Conferir a garantia'],
+    r: [
+      { c: 'Inventário atualizado', s: 'Inventário atualizado.', u: 'Obrigado! O inventário do seu equipamento foi atualizado.' },
+    ] },
+
+  // ===================================================================== Office & Produtividade
+  { id: 'of-365', cat: 'Office & Produtividade', sub: 'Microsoft Office / 365', tipo: 'Incidente', prio: 'Normal',
+    kw: 'office word excel powerpoint licenca ativar desatualizado nao abre arquivo office 365',
+    p: ['Qual programa (Word, Excel, PowerPoint...)?', 'Aparece alguma mensagem? Pode mandar um print?', 'Começou depois de alguma atualização?'],
+    k: ['Versão do Office (2013/2016 antigo = licença Basic não instala o Office novo)', 'Licença atribuída no admin do M365', 'Conta conectada (Arquivo > Conta)', 'Reparo rápido ou online do Office', 'Excel: caminho com mais de 218 caracteres', 'Atualizar o Office'],
+    r: [
+      { c: 'Office antigo / licença Basic', s: 'Licença trocada para Business Standard e Office novo instalado.', u: 'Seu Office era uma versão antiga. Atualizei a licença e instalei o Office novo.' },
+      { c: 'Sem licença', s: 'Licença atribuída.', u: 'Sua conta estava sem licença do Office. Já liberei.' },
+      { c: 'Instalação com problema', s: 'Reparo do Office.', u: 'Reparei a instalação do Office e já está funcionando.' },
+      { c: 'Caminho muito longo (Excel)', s: 'Caminho acima de 218 caracteres. Encurtado.', u: 'O arquivo estava numa pasta com o caminho muito longo, e o Excel não abre assim. Mudei {{O que mudou|o nome da pasta|o arquivo de lugar}} e já abre normalmente.' },
+    ], b: ['solucoes/excel-office-antigo-licenca-basic.md', 'solucoes/excel-caminho-muito-longo.md'] },
+
+  { id: 'of-email', cat: 'Office & Produtividade', sub: 'E-mail (Outlook / Exchange)', tipo: 'Incidente', prio: 'Normal',
+    kw: 'email e-mail outlook nao envia nao recebe caixa de saida caixa cheia lista de distribuicao caixa compartilhada exchange spam',
+    p: ['Você usa o Outlook no computador, o Outlook novo ou o Outlook no navegador?', 'O e-mail não envia, não recebe ou é outro problema?', 'Aparece alguma mensagem de erro?', 'Acontece com um destinatário específico?'],
+    k: ['Testar no outlook.office.com (se funciona lá, é problema local)', 'Caixa de saída com e-mail preso', 'Caixa cheia (cota)', 'Rastreamento de mensagem no Exchange admin', 'Regras ou encaminhamentos estranhos (segurança!)', 'E-mail no AD x Exchange (sincronização)', 'Perfil ou cache do Outlook'],
+    r: [
+      { c: 'E-mail preso na caixa de saída', s: 'Itens presos removidos e cache limpo.', u: 'Havia um e-mail preso na caixa de saída do Outlook. Já limpei e está enviando normalmente.' },
+      { c: 'Caixa cheia', s: 'Liberado espaço / arquivo morto ativado.', u: 'Sua caixa de e-mail estava cheia. {{Ação|Liberei espaço|Ativei o arquivo morto}} e já está recebendo.' },
+      { c: 'Sincronização AD x Exchange', s: 'Corrigido e-mail/apelidos no AD e sincronizado.', u: 'Corrigi uma configuração do seu e-mail e já está funcionando.' },
+      { c: 'Caindo no lixo eletrônico', s: 'Remetente liberado.', u: 'O e-mail estava caindo no lixo eletrônico. Já liberei o remetente.' },
+      { c: 'Perfil do Outlook', s: 'Perfil do Outlook recriado.', u: 'Recriei a configuração do Outlook e já está funcionando.' },
+    ], b: ['solucoes/outlook-email-em-branco-caixa-de-saida.md', 'solucoes/email-ad-exchange-sincronizacao.md', 'procedimentos/email-para-plataforma-smtp.md'] },
+
+  { id: 'of-teams', cat: 'Office & Produtividade', sub: 'Teams / Comunicação', tipo: 'Incidente', prio: 'Normal',
+    kw: 'teams reuniao chamada audio microfone camera nao abre autenticar',
+    p: ['O Teams não abre, não conecta ou o problema é na chamada (áudio ou vídeo)?', 'Aparece alguma mensagem ou código de erro?'],
+    k: ['Teams no navegador funciona? (então é problema local)', 'Limpar o cache / redefinir o app do Teams novo', 'Conta e licença', 'Dispositivo no Entra (WAM), erro 657ry', 'Áudio: dispositivo escolhido e permissão de microfone'],
+    r: [
+      { c: 'Cache corrompido', s: 'Teams redefinido (cache).', u: 'Os arquivos do Teams estavam corrompidos. Redefini o aplicativo e já está funcionando.' },
+      { c: 'Autenticação', s: 'Corrigido login/registro do dispositivo.', u: 'Corrigi o login da sua conta e o Teams voltou a funcionar.' },
+      { c: 'Áudio ou câmera', s: 'Ajustados dispositivos de áudio/vídeo.', u: 'Ajustei {{Item|o microfone|o fone|a câmera}} no Teams e já está funcionando.' },
+    ], b: ['solucoes/teams-persisted-app-content-not-found.md', 'solucoes/onedrive-teams-657ry-autenticacao.md'] },
+
+  { id: 'of-onedrive', cat: 'Office & Produtividade', sub: 'OneDrive / SharePoint', tipo: 'Incidente', prio: 'Normal',
+    kw: 'onedrive sharepoint sincronizar sincronizacao arquivo sumiu nuvem 657ry baixando',
+    p: ['Aparece algum erro ou código no OneDrive?', 'É uma pasta sua ou uma pasta compartilhada (SharePoint)?', 'Não sincroniza, sumiu arquivo ou não abre?'],
+    k: ['Ícone do OneDrive: pausado ou com erro?', 'Conta conectada', 'Biblioteca inteira sincronizada em vez de "Adicionar atalho" (muitos arquivos dão problema)', 'Caminho longo ou caracteres inválidos', 'Espaço em disco', 'Lixeira do OneDrive/SharePoint e histórico de versões', 'Erro 657ry: dispositivo no Entra'],
+    r: [
+      { c: 'OneDrive fechado ou pausado', s: 'OneDrive aberto/retomado.', u: 'O OneDrive estava fechado. Abri e já está sincronizando.' },
+      { c: 'Biblioteca inteira sincronizada', s: 'Sincronização trocada por atalho.', u: 'Ajustei a sincronização da pasta compartilhada para ficar mais leve. Agora está sincronizando normalmente.' },
+      { c: 'Conta desconectada', s: 'Conta reconectada no OneDrive.', u: 'Reconectei sua conta no OneDrive e já está sincronizando.' },
+      { c: 'Arquivo recuperado', s: 'Arquivo recuperado da lixeira/versões.', u: 'Recuperei {{Arquivo}} e ele já está de volta na pasta.' },
+    ], b: ['solucoes/onedrive-teams-657ry-autenticacao.md', 'solucoes/excel-caminho-muito-longo.md'] },
+
+  // ===================================================================== CFTV
+  { id: 'cftv-offline', cat: 'CFTV', sub: 'Câmera sem imagem / offline', tipo: 'Incidente', prio: 'Normal',
+    kw: 'camera sem imagem offline tela preta cftv',
+    p: ['Qual câmera ou local?', 'Desde quando está sem imagem?', 'Teve queda de energia ou obra no local?'],
+    k: ['A câmera aparece no NVR? (sem vídeo x sem conexão)', 'Energia, PoE e fonte', 'Cabo e conectores (balun, se for analógica)', 'Reiniciar a câmera (desligar e ligar o PoE)', 'IP da câmera mudou ou está em conflito', 'Lente coberta ou suja'],
+    r: [
+      { c: 'Sem energia', s: 'Corrigida energia/fonte da câmera.', u: 'A câmera {{Câmera}} estava sem energia. Já resolvemos e ela voltou a gravar.' },
+      { c: 'Cabo', s: 'Cabo/conector da câmera corrigido.', u: 'O cabo da câmera {{Câmera}} estava com problema. Já trocamos.' },
+      { c: 'Câmera travada', s: 'Câmera reiniciada.', u: 'A câmera {{Câmera}} travou. Reiniciamos e ela voltou a funcionar.' },
+      { c: 'Câmera com defeito', s: 'Câmera com defeito. Troca providenciada.', u: 'A câmera {{Câmera}} está com defeito e vai ser trocada. Te aviso quando for instalada.' },
+    ] },
+
+  { id: 'cftv-qualidade', cat: 'CFTV', sub: 'Imagem com qualidade ruim', tipo: 'Incidente', prio: 'Baixa',
+    kw: 'imagem ruim borrada escura embacada piscando camera',
+    p: ['Qual câmera?', 'A imagem está borrada, escura, piscando ou com cor estranha?', 'É de dia, de noite ou o tempo todo?'],
+    k: ['Lente suja ou teia de aranha', 'Foco e zoom', 'Infravermelho (noite) e reflexo', 'Resolução e bitrate no NVR', 'Cabo ou interferência (se for analógica)'],
+    r: [
+      { c: 'Lente suja', s: 'Lente limpa.', u: 'A lente da câmera {{Câmera}} estava suja. Limpamos e a imagem melhorou.' },
+      { c: 'Configuração', s: 'Ajustada resolução/bitrate/imagem no NVR.', u: 'Ajustei a configuração da câmera {{Câmera}} e a imagem melhorou.' },
+      { c: 'Foco ou posição', s: 'Ajustado foco/posição.', u: 'Ajustamos o foco e a posição da câmera {{Câmera}}.' },
+    ] },
+
+  { id: 'cftv-gravacao', cat: 'CFTV', sub: 'DVR/NVR — falha ou sem gravação', tipo: 'Incidente', prio: 'Alta',
+    kw: 'dvr nvr gravador nao grava gravacao hd cftv',
+    p: ['Qual local ou gravador?', 'Desde quando não grava?', 'Aparece alguma mensagem no gravador?'],
+    k: ['HD do gravador: estado, cheio ou com erro', 'Agenda de gravação', 'Data e hora do NVR', 'Energia e nobreak', 'Firmware'],
+    r: [
+      { c: 'HD com defeito', s: 'HD do gravador com defeito. Troca providenciada.', u: 'O HD do gravador {{Local}} está com defeito. Vamos trocar e te aviso.' },
+      { c: 'Configuração de gravação', s: 'Corrigida agenda/configuração de gravação.', u: 'O gravador {{Local}} voltou a gravar normalmente.' },
+      { c: 'Gravador travado', s: 'Gravador reiniciado.', u: 'O gravador {{Local}} travou. Reiniciamos e ele já está gravando.' },
+    ] },
+
+  { id: 'cftv-remoto', cat: 'CFTV', sub: 'Sem acesso remoto ao sistema', tipo: 'Incidente', prio: 'Normal',
+    kw: 'acesso remoto cameras app celular nao abre cameras de fora',
+    p: ['Você acessa pelo aplicativo do celular ou pelo computador?', 'De dentro ou de fora da empresa?', 'Aparece alguma mensagem?'],
+    k: ['Internet do local das câmeras', 'P2P / nuvem do fabricante online', 'Usuário e senha do NVR (bloqueio por tentativas)', 'Aplicativo atualizado', 'Redirecionamento de portas / IP mudou'],
+    r: [
+      { c: 'Internet do local', s: 'Internet do local normalizada.', u: 'A internet do local das câmeras estava fora. Já normalizou e o acesso voltou.' },
+      { c: 'Usuário bloqueado', s: 'Usuário do NVR desbloqueado.', u: 'Seu usuário das câmeras estava bloqueado. Já liberei.' },
+      { c: 'Configuração do acesso', s: 'Ajustado acesso remoto/app.', u: 'Ajustei o acesso e já está funcionando.' },
+    ] },
+
+  { id: 'cftv-exportar', cat: 'CFTV', sub: 'Solicitação de exportação de imagem', tipo: 'Tarefa', prio: 'Normal',
+    kw: 'exportar imagem gravacao video camera ocorrencia furto',
+    p: ['Qual câmera ou local?', 'Qual dia e horário (início e fim)?', 'Para que é a imagem? Precisa de algum formato?'],
+    k: ['Exportar o quanto antes: a gravação é sobrescrita!', 'Formato que abre no Windows (MP4) ou junto com o player', 'Nome do arquivo: local_camera_data_hora', 'Entregar por link interno (OneDrive/SharePoint), não por e-mail aberto', 'Registrar quem pediu e para quê (LGPD)'],
+    r: [
+      { c: 'Imagem exportada', s: 'Imagem exportada e entregue por link interno.', u: 'A imagem da câmera {{Câmera}} de {{Data e horário}} foi exportada e está {{Onde está o arquivo}}.' },
+      { c: 'Gravação não disponível', s: 'Gravação do período não disponível.', u: 'Infelizmente a gravação desse período não está mais disponível. {{Motivo|O gravador guarda poucos dias.|A câmera não estava gravando nesse horário.}}' },
+    ] },
+
+  { id: 'cftv-instalacao', cat: 'CFTV', sub: 'Instalação / expansão', tipo: 'Tarefa', prio: 'Baixa',
+    kw: 'camera nova instalar camera expansao cftv',
+    p: ['Onde a câmera nova deve ficar e o que ela precisa enxergar?', 'Tem ponto de energia ou de rede perto?'],
+    k: ['Visita técnica / orçamento', 'Portas livres no NVR e no switch PoE', 'Cabeamento', 'Configurar gravação e acesso'],
+    r: [
+      { c: 'Câmera instalada', s: 'Câmera instalada e configurada.', u: 'A câmera nova {{Local}} já está instalada e gravando.' },
+      { c: 'Levantamento feito', s: 'Levantamento/orçamento feito.', u: 'Fizemos o levantamento para a câmera nova. {{Próximo passo}}' },
+    ] },
+
+  // ===================================================================== Power BI e Notas Fiscais
+  { id: 'powerbi', cat: 'Power BI / Relatórios', sub: 'Power BI / Relatórios', tipo: 'Tarefa', prio: 'Normal',
+    kw: 'power bi relatorio dashboard dados desatualizados acesso',
+    p: ['Qual relatório?', 'Ele não abre, está com os dados desatualizados ou você precisa de acesso?'],
+    k: ['Licença do Power BI do usuário', 'Permissão no workspace ou no app', 'Atualização agendada falhou (gateway ou credenciais)', 'Fonte de dados (planilha movida ou renomeada)'],
+    r: [
+      { c: 'Acesso liberado', s: 'Acesso ao relatório/workspace concedido.', u: 'Liberei seu acesso ao relatório {{Relatório}} no Power BI.' },
+      { c: 'Atualização falhou', s: 'Corrigida atualização agendada.', u: 'A atualização do relatório {{Relatório}} tinha falhado. Já corrigi e os dados estão em dia.' },
+      { c: 'Fonte de dados mudou', s: 'Fonte de dados reconectada.', u: 'O relatório tinha perdido a ligação com {{Fonte}}. Já reconectei.' },
+    ] },
+
+  { id: 'nf', cat: 'Notas Fiscais', sub: 'Notas Fiscais', tipo: 'Tarefa', prio: 'Normal',
+    kw: 'nota fiscal nf nfe envio notas fornecedor',
+    p: ['Qual o número da nota e o fornecedor?', 'O que precisa ser feito com ela?'],
+    k: ['Confirmar o fluxo com o setor responsável', 'Caixa compartilhada Envio Notas (envionotas@grupogadens.com.br)'],
+    r: [
+      { c: 'Nota encaminhada', s: 'Nota encaminhada.', u: 'A nota fiscal {{Número ou fornecedor}} foi {{Situação|encaminhada|lançada|reenviada}}.' },
+      { c: 'Acesso à caixa de notas', s: 'Acesso à caixa Envio Notas liberado.', u: 'Liberei seu acesso à caixa envionotas@grupogadens.com.br. Ela aparece sozinha no Outlook em até 1 hora.' },
+    ] },
+];
+
+/* ------------------------------------------------------------------ modelos de fábrica
+   {{Campo}}           campo obrigatório (vira uma caixa de texto)
+   {{Campo|a|b|c}}     campo com opções (vira uma lista)
+   {{saudacao}}        Bom dia / Boa tarde / Boa noite, conforme a hora
+   {{nome}}            ", Fulano" se o nome for preenchido; some se ficar vazio            */
+const PADRAO = [
+  // Serve para qualquer categoria
+  { id: 'recebido', cat: 'Geral', t: 'Recebi, vou verificar',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nRecebi seu chamado e já vou verificar. Assim que tiver novidade, te aviso por aqui. 👍' },
+  { id: 'horario', cat: 'Geral', t: 'Pedir um horário',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nPara resolver, preciso verificar no seu computador. Qual o melhor horário para você hoje ou amanhã? 👍' },
+  { id: 'print', cat: 'Geral', t: 'Pedir print do erro',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nVocê consegue me mandar um print da tela quando o erro aparecer? Assim consigo ver exatamente o que está acontecendo. 👍' },
+  { id: 'mais-info', cat: 'Geral', t: 'Pedir mais informações',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nPara seguir com o chamado, preciso de uma informação: {{O que você precisa saber}}\n\nObrigado! 👍' },
+  { id: 'instabilidade', cat: 'Geral', t: 'Instabilidade geral',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nEstamos com uma instabilidade no {{Sistema ou serviço}} que está afetando outros usuários também. Já estamos verificando e te aviso assim que normalizar. 👍' },
+
+  // Hardware
+  { id: 'resolvido-pc', cat: 'Hardware', z: 'Hardware › Computador / Notebook', t: 'Resolvido no computador',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\n{{O que foi feito}}. Pode testar e me avisar se ficou tudo certo? 👍' },
+  { id: 'assistencia', cat: 'Hardware', z: 'Hardware › Computador / Notebook', t: 'Enviado para assistência',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO {{Equipamento}} foi enviado para a assistência técnica. Assim que tivermos o retorno, te aviso por aqui. 👍' },
+  { id: 'aguardando-peca', cat: 'Hardware', z: 'Hardware › Computador / Notebook', t: 'Aguardando peça ou compra',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nEstamos aguardando {{O que falta}} para concluir. A previsão é {{Previsão}}. Te aviso assim que chegar. 👍' },
+  { id: 'impressora', cat: 'Hardware', z: 'Hardware › Impressora / Scanner', t: 'Impressora resolvida',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA impressora {{Impressora ou local}} já está funcionando de novo. Pode testar e me avisar? 👍' },
+  { id: 'periferico', cat: 'Hardware', z: 'Hardware › Periféricos (mouse, teclado)', t: 'Periférico / monitor disponível',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO {{Item|mouse|teclado|monitor|headset|cabo|carregador}} já está separado para você. Pode retirar {{Onde|na TI|na recepção}} quando puder. 👍' },
+  { id: 'voip', cat: 'Hardware', z: 'Hardware › Telefone / VoIP', t: 'Ramal / telefone resolvido',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO ramal {{Ramal}} já está funcionando normalmente. Pode testar e me avisar? 👍' },
+
+  // Rede & Conectividade
+  { id: 'rede-verificando', cat: 'Rede & Conectividade', z: 'Rede & Conectividade › Sem acesso à internet', t: 'Sem internet: verificando',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nJá estamos verificando a conexão no {{Local}}. Te aviso assim que normalizar. 👍' },
+  { id: 'rede-normalizada', cat: 'Rede & Conectividade', z: 'Rede & Conectividade › Rede lenta / instável', t: 'Internet normalizada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA conexão no {{Local}} já foi normalizada. Se voltar a ficar lenta ou cair, me avisa por aqui. 👍' },
+  { id: 'vpn', cat: 'Rede & Conectividade', z: 'Rede & Conectividade › VPN', t: 'VPN liberada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nSeu acesso à VPN foi liberado. Qualquer dificuldade para conectar, me chama. 👍' },
+  { id: 'ponto-rede', cat: 'Rede & Conectividade', z: 'Rede & Conectividade › Switch / Ponto de rede', t: 'Ponto de rede resolvido',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO ponto de rede {{Local ou mesa}} já está funcionando. 👍' },
+  { id: 'starlink', cat: 'Rede & Conectividade', z: 'Rede & Conectividade › Starlink / Conectividade em campo', t: 'Conexão da obra normalizada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA conexão da {{Obra ou local}} já voltou a funcionar. Se cair de novo, me avisa por aqui. 👍' },
+
+  // Servidor & Storage
+  { id: 'backup-restaurado', cat: 'Servidor & Storage', z: 'Servidor & Storage › Backup', t: 'Arquivo restaurado do backup',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nRestaurei {{Arquivo ou pasta}} na versão de {{Data}}. Já está de volta em {{Onde}}. Pode conferir? 👍' },
+  { id: 'servidor-ok', cat: 'Servidor & Storage', z: 'Servidor & Storage › Servidor fora do ar', t: 'Servidor normalizado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO {{Servidor ou sistema}} já está no ar de novo. Pode testar e me avisar? 👍' },
+  { id: 'espaco', cat: 'Servidor & Storage', z: 'Servidor & Storage › Espaço em disco', t: 'Espaço liberado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nLiberei espaço no {{Onde|seu computador|servidor|OneDrive}}. Já pode salvar normalmente. 👍' },
+
+  // Acesso & Segurança
+  { id: 'usuario-criado', cat: 'Acesso & Segurança', z: 'Acesso & Segurança › Criação de usuário', t: 'Usuário novo criado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO usuário de {{Nome do colaborador}} já está criado, com o e-mail {{E-mail}}. Os dados de acesso foram passados {{Por onde|para o gestor|pessoalmente|pelo Teams}}. 👍' },
+  { id: 'senha', cat: 'Acesso & Segurança', z: 'Acesso & Segurança › Reset de senha', t: 'Senha redefinida',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nSua senha foi redefinida. Te passei a senha provisória pelo {{Por onde|Teams|telefone|pessoalmente}}. No primeiro acesso, o sistema vai pedir para você criar uma senha nova. 👍' },
+  { id: 'pasta', cat: 'Acesso & Segurança', z: 'Acesso & Segurança › Permissão de acesso', t: 'Acesso a pasta / sistema liberado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nLiberei seu acesso a {{Pasta ou sistema}} com permissão de {{Permissão|edição|leitura}}. Pode levar alguns minutos para aparecer. 👍' },
+  { id: 'antivirus', cat: 'Acesso & Segurança', z: 'Acesso & Segurança › Antivírus / Segurança', t: 'Alerta de segurança verificado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nVerifiquei o alerta no seu computador e {{Resultado|não era nada perigoso|a ameaça foi removida}}. Pode continuar usando normalmente. 👍' },
+  { id: 'email-suspeito', cat: 'Acesso & Segurança', z: 'Acesso & Segurança › Antivírus / Segurança', t: 'E-mail suspeito (golpe)',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nObrigado por avisar! Esse e-mail é golpe. Não clique em nenhum link e pode apagar. Já bloqueei o remetente. 👍' },
+
+  // Manutenção Preventiva
+  { id: 'preventiva', cat: 'Manutenção Preventiva', z: 'Manutenção Preventiva › Limpeza / conservação', t: 'Agendar manutenção',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nVamos fazer a manutenção do seu computador {{Quando}}. Leva mais ou menos {{Tempo}}. Se puder, deixe seus arquivos salvos antes. 👍' },
+  { id: 'retirada', cat: 'Manutenção Preventiva', z: 'Manutenção Preventiva › Substituição de equipamento', t: 'Equipamento novo pronto',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO {{Equipamento}} novo já está pronto. Pode retirar {{Onde|na TI|na recepção}} quando puder. 👍' },
+  { id: 'inventario', cat: 'Manutenção Preventiva', z: 'Manutenção Preventiva › Inventário de ativos', t: 'Pedir dados para inventário',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nEstou atualizando o inventário de equipamentos. Você consegue me mandar uma foto da etiqueta que fica embaixo do seu {{Equipamento|notebook|computador|monitor}}? Obrigado! 👍' },
+
+  // Office & Produtividade
+  { id: 'caixa-compartilhada', cat: 'Office & Produtividade', z: 'Office & Produtividade › E-mail (Outlook / Exchange)', t: 'Acesso à caixa compartilhada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nLiberei seu acesso à caixa {{E-mail da caixa}}. Ela aparece sozinha no Outlook em até 1 hora, na lista de pastas à esquerda, logo abaixo da sua caixa.\n\nSe depois desse tempo ela não aparecer, feche e abra o Outlook. 👍' },
+  { id: 'lista-criada', cat: 'Office & Produtividade', z: 'Office & Produtividade › E-mail (Outlook / Exchange)', t: 'Lista de distribuição criada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA lista de distribuição {{E-mail da lista}} foi criada com os membros {{Membros}}.\n\nQualquer dúvida, estou à disposição. 👍' },
+  { id: 'lista-membro', cat: 'Office & Produtividade', z: 'Office & Produtividade › E-mail (Outlook / Exchange)', t: 'Adicionado em lista existente',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\n{{Quem foi adicionado}} já faz parte da lista {{E-mail da lista}} e vai começar a receber os e-mails dela. 👍' },
+  { id: 'licenca', cat: 'Office & Produtividade', z: 'Office & Produtividade › Microsoft Office / 365', t: 'Licença / Office liberado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA licença do {{Programa ou licença}} já está liberada para você. 👍' },
+  { id: 'teams', cat: 'Office & Produtividade', z: 'Office & Produtividade › Teams / Comunicação', t: 'Teams resolvido',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO Teams já está funcionando de novo. Pode testar e me avisar? 👍' },
+  { id: 'onedrive', cat: 'Office & Produtividade', z: 'Office & Produtividade › OneDrive / SharePoint', t: 'OneDrive sincronizando',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO OneDrive voltou a sincronizar normalmente. Seus arquivos estão em dia. Pode conferir? 👍' },
+
+  // CFTV
+  { id: 'cftv-exportar', cat: 'CFTV', z: 'CFTV › Solicitação de exportação de imagem', t: 'Imagem exportada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA imagem da câmera {{Câmera}} de {{Data e horário}} foi exportada e está {{Onde está o arquivo}}. 👍' },
+  { id: 'cftv-sem-imagem', cat: 'CFTV', z: 'CFTV › Câmera sem imagem / offline', t: 'Câmera voltou a funcionar',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA câmera {{Câmera}} voltou a funcionar e está gravando normalmente. 👍' },
+  { id: 'cftv-gravacao', cat: 'CFTV', z: 'CFTV › DVR/NVR — falha ou sem gravação', t: 'Gravação normalizada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO gravador das câmeras {{Local}} voltou a gravar normalmente. 👍' },
+  { id: 'cftv-acesso', cat: 'CFTV', z: 'CFTV › Sem acesso remoto ao sistema', t: 'Acesso às câmeras liberado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nSeu acesso às câmeras {{Local}} já está funcionando. 👍' },
+
+  // Power BI / Relatórios
+  { id: 'powerbi', cat: 'Power BI / Relatórios', z: 'Power BI / Relatórios', t: 'Acesso ao relatório liberado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nLiberei seu acesso ao relatório {{Relatório}} no Power BI. 👍' },
+  { id: 'powerbi-atualizado', cat: 'Power BI / Relatórios', z: 'Power BI / Relatórios', t: 'Relatório atualizado',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nO relatório {{Relatório}} já está com os dados atualizados. 👍' },
+
+  // Notas Fiscais
+  { id: 'nf', cat: 'Notas Fiscais', z: 'Notas Fiscais', t: 'Nota fiscal encaminhada',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nA nota fiscal {{Número ou fornecedor}} foi {{Situação|encaminhada|lançada|reenviada}}. 👍' },
+
+  // Encerramento (vale para qualquer categoria)
+  { id: 'cobranca', cat: 'Encerramento', t: '1ª cobrança (sem retorno)',
+    txt: '{{saudacao}}{{nome}}, tudo bem? Estou aguardando seu retorno para seguir com o chamado. 👍' },
+  { id: 'encerrar-sem-retorno', cat: 'Encerramento', t: 'Encerrar sem retorno',
+    txt: '{{saudacao}}{{nome}}! Como não tive retorno, estou encerrando o chamado. Se o problema continuar, é só abrir outro que eu te ajudo. 👍' },
+  { id: 'confirmar', cat: 'Encerramento', t: 'Confirmar se resolveu',
+    txt: '{{saudacao}}{{nome}}, tudo bem?\n\nConseguiu testar? Se estiver tudo certo, posso encerrar o chamado? 👍' },
+  { id: 'encerrado', cat: 'Encerramento', t: 'Encerrado (resolvido)',
+    txt: '{{saudacao}}{{nome}}! Que bom que deu certo. Vou encerrar o chamado, mas se precisar de algo é só abrir outro. 👍' },
+
+  // Mensagens internas (não são resposta de chamado)
+  { id: 'approvo', cat: 'Mensagens internas', t: 'Pedir usuário no Approvo',
+    txt: '{{saudacao}}, tudo bem?\n\nVocê pode criar um usuário no Approvo para {{Nome do colaborador}}, por favor?\n\nObrigado!' },
+  { id: 'seguro', cat: 'Mensagens internas', t: 'Acionar seguro de equipamento',
+    txt: 'Oi, {{Nome de quem vai solicitar}}! Tudo bem?\n\nPreciso que você acione o seguro do {{Equipamento}}. O problema: {{Descrição do problema}}.\n\nJá tentei {{O que já foi feito}} e nada resolveu, então é defeito de hardware e precisa ir para a assistência.\n\nQualquer coisa me chama!' },
+];
+
+/* ------------------------------------------------------------------ estado (fica salvo neste navegador) */
+const CHAVE = 'respostas-ti-v1';
+const salvo = (() => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { return {}; } })();
+const E = { meus: salvo.meus || [], editados: salvo.editados || {}, removidos: salvo.removidos || [], usos: salvo.usos || {}, nome: '' };
+const guardar = () => localStorage.setItem(CHAVE, JSON.stringify({ meus: E.meus, editados: E.editados, removidos: E.removidos, usos: E.usos }));
+
+const todos = () => PADRAO.filter(m => !E.removidos.includes(m.id)).map(m => ({ ...m, ...(E.editados[m.id] || {}), fabrica: true, editado: !!E.editados[m.id] }))
+  .concat(E.meus.map(m => ({ ...m, meu: true })));
+const achar = id => todos().find(m => m.id === id);
+
+/* ------------------------------------------------------------------ utilidades */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
+const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1600); }
+
+// Campos do modelo, na ordem em que aparecem (sem repetir)
+function camposDe(txt) {
+  const vistos = new Map();
+  for (const [, dentro] of txt.matchAll(/\{\{([^}]+)\}\}/g)) {
+    const [rot, ...ops] = dentro.split('|').map(s => s.trim());
+    if (['saudacao', 'nome'].includes(rot) || vistos.has(rot)) continue;
+    vistos.set(rot, ops);
+  }
+  return [...vistos].map(([rotulo, opcoes]) => ({ rotulo, opcoes }));
+}
+// Monta o texto final. comMarcas = true devolve HTML com os campos vazios destacados
+function montar(txt, valores, comMarcas) {
+  const partes = txt.split(/(\{\{[^}]+\}\})/g);
+  return partes.map(p => {
+    const m = p.match(/^\{\{([^}]+)\}\}$/);
+    if (!m) return comMarcas ? esc(p) : p;
+    const rot = m[1].split('|')[0].trim();
+    if (rot === 'saudacao') return saudacao();
+    if (rot === 'nome') { const n = E.nome.trim(); return n ? ', ' + (comMarcas ? esc(n) : n) : ''; }
+    const v = (valores[rot] || '').trim();
+    if (v) return comMarcas ? esc(v) : v;
+    return comMarcas ? `<span class="falta">[${esc(rot)}]</span>` : `[${rot}]`;
+  }).join('');
+}
+
+/* ------------------------------------------------------------------ lista lateral */
+let atual = null, valores = {};
+function desenharLista() {
+  document.querySelectorAll('.modos button').forEach(b => b.classList.toggle('on', b.dataset.m === modo));
+  $('#busca').placeholder = modo === 'atend' ? 'Buscar problema...' : 'Buscar resposta...';
+  if (modo === 'atend') return listaAtend();
+  const q = semAcento($('#busca').value.trim());
+  const palavras = q.split(/\s+/).filter(Boolean);
+  // Todas as palavras precisam aparecer (em qualquer ordem); título vale mais que o texto
+  const pontos = m => { const t = semAcento(m.t + ' ' + m.cat + ' ' + (m.z || '')), x = semAcento(m.txt);
+    return palavras.every(p => t.includes(p) || x.includes(p)) ? palavras.filter(p => t.includes(p)).length + 1 : 0; };
+  const lista = todos().filter(m => !q || pontos(m)).sort((a, b) => q ? pontos(b) - pontos(a) : 0);
+  const usados = lista.filter(m => E.usos[m.id]).sort((a, b) => E.usos[b.id] - E.usos[a.id]).slice(0, 5);
+  const grupos = {};
+  if (q) grupos['Resultados'] = lista;   // na busca, mostra por relevância
+  else lista.forEach(m => (grupos[m.cat || 'Outras'] ||= []).push(m));
+  const item = m => `<button class="item${m.id === atual ? ' ativo' : ''}" data-id="${esc(m.id)}"><span class="t">${esc(m.t)}</span>${m.meu ? '<span class="meu">minha</span>' : ''}${E.usos[m.id] ? `<span class="n">${E.usos[m.id]}×</span>` : ''}</button>`;
+  $('#lista').innerHTML = !lista.length ? '<div class="vazioMsg">Nada encontrado.</div>'
+    : (usados.length && !q ? `<div class="cat">Mais usadas</div>${usados.map(item).join('')}` : '')
+      + Object.entries(grupos).map(([c, ms]) => `<div class="cat">${esc(c)}</div>${ms.map(item).join('')}`).join('');
+}
+const abrirItem = b => b.dataset.sub ? abrirSub(b.dataset.sub) : abrir(b.dataset.id);
+$('#lista').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) abrirItem(b); });
+$('#busca').addEventListener('input', desenharLista);
+$('#busca').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const p = $('#lista .item'); if (!p) return;
+  abrirItem(p);
+  const primeiro = $('#principal input, #principal select'); if (primeiro) setTimeout(() => primeiro.focus(), 0);
+});
+
+/* ------------------------------------------------------------------ tela de uso */
+function abrir(id) {
+  const m = achar(id); if (!m) return;
+  if (modo !== 'modelos') { modo = 'modelos'; localStorage.setItem('respostas-modo', modo); }
+  atual = id; valores = {}; S.sub = null;
+  const campos = camposDe(m.txt);
+  const usaNome = /\{\{\s*nome\s*\}\}/.test(m.txt);
+  $('#principal').innerHTML = `
+    <div class="cab"><div style="flex:1"><div class="catTag">${esc(m.cat)}${m.editado ? ' · editada por você' : ''}</div><h1>${esc(m.t)}</h1>
+      ${m.z ? `<div class="zd"><span>Classificar no Zendesk:</span> <b>${esc(m.z)}</b></div>`
+            : (m.cat === 'Geral' || m.cat === 'Encerramento') ? '<div class="zd"><span>Classificar no Zendesk:</span> pela categoria do problema</div>' : ''}</div>
+      <button class="btn" id="bEditar">Editar</button></div>
+    <div class="grade">
+      <div class="card"><h2>Preencha</h2>
+        ${usaNome ? `<div class="campo"><label for="c-nome">Nome do usuário <span class="opc">(opcional)</span></label><input id="c-nome" value="${esc(E.nome)}" placeholder="Ex.: Amanda"></div>` : ''}
+        ${campos.map((c, i) => `<div class="campo"><label for="c${i}">${esc(c.rotulo)}</label>${c.opcoes.length
+          ? `<select id="c${i}" data-r="${esc(c.rotulo)}"><option value="">Escolha...</option>${c.opcoes.map(o => `<option>${esc(o)}</option>`).join('')}</select>`
+          : `<input id="c${i}" data-r="${esc(c.rotulo)}" autocomplete="off">`}</div>`).join('')}
+        ${!usaNome && !campos.length ? '<p class="opc" style="margin:0">Essa resposta não tem nada para preencher. É só copiar.</p>' : ''}
+      </div>
+      <div class="card"><h2>Resposta</h2>
+        <div class="previa" id="previa"></div>
+        <div class="acoes"><button class="btn pri" id="bCopiar">Copiar resposta</button><span class="aviso" id="falta"></span></div>
+        <p class="dica">Dica: <b>Ctrl+Enter</b> copia. A saudação muda sozinha conforme a hora (${saudacao().toLowerCase()} agora).</p>
+      </div>
+    </div>`;
+  const atualizar = () => {
+    $('#previa').innerHTML = montar(m.txt, valores, true);
+    const n = $('#previa').querySelectorAll('.falta').length;
+    $('#falta').textContent = n ? `Falta preencher ${n} campo${n > 1 ? 's' : ''}` : '';
+  };
+  $('#principal').querySelectorAll('[data-r]').forEach(el => el.addEventListener('input', () => { valores[el.dataset.r] = el.value; atualizar(); }));
+  const cn = $('#c-nome'); if (cn) cn.addEventListener('input', () => { E.nome = cn.value; atualizar(); });
+  $('#bCopiar').onclick = () => copiar(m);
+  $('#bEditar').onclick = () => editar(m);
+  atualizar(); desenharLista();
+  const primeiro = $('#principal input, #principal select'); if (primeiro) primeiro.focus();
+}
+async function copiar(m) {
+  const texto = montar(m.txt, valores, false);
+  try { await navigator.clipboard.writeText(texto); }
+  catch { const t = document.createElement('textarea'); t.value = texto; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  E.usos[m.id] = (E.usos[m.id] || 0) + 1; guardar(); desenharLista();
+  toast(texto.includes('[') && /\[[^\]]+\]/.test(texto) ? 'Copiado (com campos vazios!)' : 'Copiado! Agora é só colar no chamado');
+}
+
+/* ------------------------------------------------------------------ editor */
+function editar(m) {
+  const novo = !m;
+  m = m || { id: 'meu-' + Date.now().toString(36), cat: 'Minhas respostas', t: '', txt: '{{saudacao}}{{nome}}, tudo bem?\n\n\n\n👍', meu: true };
+  const cats = [...new Set(todos().map(x => x.cat).concat('Minhas respostas'))];
+  $('#principal').innerHTML = `
+    <div class="cab"><h1>${novo ? 'Nova resposta' : 'Editar resposta'}</h1></div>
+    <div class="card editor" style="max-width:820px">
+      <div class="linha">
+        <div class="campo"><label for="eT">Título</label><input id="eT" value="${esc(m.t)}" placeholder="Ex.: Impressora instalada"></div>
+        <div class="campo"><label for="eC">Categoria</label><input id="eC" list="cats" value="${esc(m.cat)}"><datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+      </div>
+      <div class="campo"><label for="eZ">Classificação no Zendesk <span class="opc">(opcional)</span></label><input id="eZ" list="zds" value="${esc(m.z || '')}" placeholder="Ex.: Hardware › Impressora / Scanner"><datalist id="zds">${[...new Set(todos().map(x => x.z).filter(Boolean))].map(z => `<option value="${esc(z)}">`).join('')}</datalist></div>
+      <div class="campo"><label for="eX">Texto</label><textarea id="eX">${esc(m.txt)}</textarea></div>
+      <p class="dica" style="margin-top:0">
+        <code>{{Nome do campo}}</code> vira uma caixa para preencher ·
+        <code>{{Campo|opção 1|opção 2}}</code> vira uma lista ·
+        <code>{{saudacao}}</code> vira Bom dia/Boa tarde/Boa noite ·
+        <code>{{nome}}</code> coloca ", Fulano" se você preencher o nome
+      </p>
+      <div class="acoes">
+        <button class="btn pri" id="eSalvar">Salvar</button>
+        <button class="btn" id="eCancelar">Cancelar</button>
+        <span style="flex:1"></span>
+        ${m.fabrica && m.editado ? '<button class="btn" id="eRestaurar">Voltar ao original</button>' : ''}
+        ${!novo ? '<button class="btn perigo" id="eExcluir">Excluir</button>' : ''}
+      </div>
+    </div>`;
+  $('#eT').focus();
+  $('#eCancelar').onclick = () => novo ? inicio() : abrir(m.id);
+  $('#eSalvar').onclick = () => {
+    const d = { t: $('#eT').value.trim(), cat: $('#eC').value.trim() || 'Minhas respostas', z: $('#eZ').value.trim(), txt: $('#eX').value.replace(/\s+$/, '') };
+    if (!d.t || !d.txt) { toast('Preencha título e texto'); return; }
+    if (m.fabrica) E.editados[m.id] = d;
+    else { const i = E.meus.findIndex(x => x.id === m.id); const r = { id: m.id, ...d }; i >= 0 ? E.meus[i] = r : E.meus.push(r); }
+    guardar(); toast('Salvo'); abrir(m.id);
+  };
+  const r = $('#eRestaurar'); if (r) r.onclick = () => { delete E.editados[m.id]; guardar(); toast('Voltou ao texto original'); abrir(m.id); };
+  const x = $('#eExcluir'); if (x) x.onclick = () => {
+    if (x.dataset.ok !== '1') { x.dataset.ok = '1'; x.textContent = 'Clique de novo para excluir'; return; }
+    if (m.fabrica) E.removidos.push(m.id); else E.meus = E.meus.filter(y => y.id !== m.id);
+    delete E.usos[m.id]; guardar(); toast('Excluída'); atual = null; inicio();
+  };
+}
+
+/* ------------------------------------------------------------------ início, backup, tema, atalhos */
+function inicio() {
+  atual = null; S.sub = null; desenharLista();
+  $('#principal').innerHTML = modo === 'atend'
+    ? `<div class="vazioMsg" style="padding-top:14vh">
+        <div style="font-size:42px">🧭</div><h1 style="font-size:20px;color:var(--txt)">Qual é o problema do chamado?</h1>
+        <p>${ATEND.length} tipos de problema, organizados igual às categorias do Zendesk.<br>
+        Busque com <b>Ctrl+K</b> (ex.: "impressora", "wifi", "senha", "golpe") e siga as etapas:</p>
+        <p style="color:var(--txt)"><b>1. Triagem</b> → perguntas certas para o usuário &nbsp;·&nbsp; <b>2. Diagnóstico</b> → o que verificar &nbsp;·&nbsp; <b>3. Resolução</b> → resposta + nota interna</p></div>`
+    : `<div class="vazioMsg" style="padding-top:18vh">
+        <div style="font-size:42px">💬</div><h1 style="font-size:20px;color:var(--txt)">Escolha uma resposta</h1>
+        <p>${todos().length} respostas prontas. Busque com <b>Ctrl+K</b>, preencha os campos e copie para o chamado.</p></div>`;
+}
+
+/* ------------------------------------------------------------------ central de atendimento */
+let modo = localStorage.getItem('respostas-modo') || 'atend';
+const S = { sub: null, aba: 'triagem', marcadas: new Set(), extra: '', recebi: true, feitos: new Set(), causa: null, vals: {}, fecho: 'testar', pc: '', obs: '' };
+const BASE_TI = 'file:///C:/Users/gabriel.lara/BaseTI/';
+const zdDe = a => a.cat === a.sub ? a.cat : `${a.cat} › ${a.sub}`;
+
+function listaAtend() {
+  const q = semAcento($('#busca').value.trim()), pal = q.split(/\s+/).filter(Boolean);
+  const tit = a => semAcento(`${a.cat} ${a.sub} ${a.kw}`);
+  const tudo = a => semAcento([a.cat, a.sub, a.kw, ...a.p, ...a.r.map(r => `${r.c} ${r.u}`)].join(' '));
+  const pts = a => { const t = tit(a), x = tudo(a); return pal.every(p => x.includes(p)) ? pal.filter(p => t.includes(p)).length + 1 : 0; };
+  const lista = ATEND.filter(a => !q || pts(a)).sort((a, b) => q ? pts(b) - pts(a) : 0);
+  const grupos = {};
+  if (q) grupos.Resultados = lista; else lista.forEach(a => (grupos[a.cat] ||= []).push(a));
+  const item = a => `<button class="item${a.id === S.sub ? ' ativo' : ''}" data-sub="${a.id}"><span class="t">${esc(a.sub)}</span>${E.usos['sub:' + a.id] ? `<span class="n">${E.usos['sub:' + a.id]}×</span>` : ''}</button>`;
+  $('#lista').innerHTML = !lista.length ? '<div class="vazioMsg">Nada encontrado.<br>Tente na aba Modelos.</div>'
+    : Object.entries(grupos).map(([c, as]) => `<div class="cat">${esc(c)}</div>${as.map(item).join('')}`).join('');
+}
+
+function abrirSub(id) {
+  const a = ATEND.find(x => x.id === id); if (!a) return;
+  if (S.sub !== id) Object.assign(S, { sub: id, aba: 'triagem', marcadas: new Set([0, 1].filter(i => i < a.p.length)), extra: '', feitos: new Set(), causa: null, vals: {}, pc: '', obs: '' });
+  atual = null;
+  $('#principal').innerHTML = `
+    <div class="cab"><div style="flex:1"><div class="catTag">${esc(a.cat)}</div><h1>${esc(a.sub)}</h1>
+      <div class="chips"><span class="zd"><span>Zendesk:</span> <b>${esc(zdDe(a))}</b></span>
+        <span class="chip">Tipo: <b>${a.tipo}</b></span><span class="chip p-${semAcento(a.prio)}">Prioridade: <b>${a.prio}</b></span></div></div></div>
+    <div class="abas">${[['triagem', '1. Triagem'], ['diag', '2. Diagnóstico'], ['resol', '3. Resolução']]
+      .map(([k, t]) => `<button class="aba${S.aba === k ? ' on' : ''}" data-aba="${k}">${t}</button>`).join('')}</div>
+    <div id="corpo"></div>`;
+  $('#principal').querySelectorAll('.aba').forEach(b => b.onclick = () => { S.aba = b.dataset.aba; abrirSub(id); });
+  ({ triagem, diag: diagnostico, resol: resolucao })[S.aba](a);
+  desenharLista();
+}
+
+const campoNome = () => `<div class="campo"><label for="c-nome">Nome do usuário <span class="opc">(opcional)</span></label><input id="c-nome" value="${esc(E.nome)}" placeholder="Ex.: Amanda"></div>`;
+const ligarNome = f => { const cn = $('#c-nome'); if (cn) cn.addEventListener('input', () => { E.nome = cn.value; f(); }); };
+
+// 1. Triagem: perguntas para o usuário
+function triagem(a) {
+  $('#corpo').innerHTML = `<div class="grade">
+    <div class="card"><h2>Monte a mensagem</h2>
+      ${campoNome()}
+      <label class="chk"><input type="checkbox" id="tRecebi" ${S.recebi ? 'checked' : ''}><span>Começar com "Recebi seu chamado"</span></label>
+      <div class="cat" style="margin:12px 0 4px">Perguntas para o usuário</div>
+      ${a.p.map((p, i) => `<label class="chk"><input type="checkbox" data-p="${i}" ${S.marcadas.has(i) ? 'checked' : ''}><span>${esc(p)}</span></label>`).join('')}
+      <div class="campo" style="margin-top:8px"><input id="tExtra" value="${esc(S.extra)}" placeholder="Outra pergunta (opcional)"></div>
+    </div>
+    <div class="card"><h2>Mensagem</h2><div class="previa" id="previa"></div>
+      <div class="acoes"><button class="btn pri" id="bCopiar">Copiar mensagem</button></div>
+      <p class="dica">Classifique o chamado como <b>${esc(zdDe(a))}</b>, tipo <b>${a.tipo}</b>, prioridade <b>${a.prio}</b>. Depois siga para o <b>Diagnóstico</b>.</p></div></div>`;
+  const texto = () => {
+    const qs = [...S.marcadas].sort((x, y) => x - y).map(i => a.p[i]).concat(S.extra.trim() ? [S.extra.trim()] : []);
+    const ini = S.recebi ? 'Recebi seu chamado e já vou verificar. ' : '';
+    const corpo = qs.length
+      ? `${ini}Para eu ${S.recebi ? 'adiantar' : 'seguir'}, você pode me responder:\n${qs.map(q => '• ' + q).join('\n')}\n\nObrigado! 👍`
+      : `${ini}Assim que tiver novidade, te aviso por aqui. 👍`;
+    return `{{saudacao}}{{nome}}, tudo bem?\n\n${corpo.replace(/[{}]/g, '')}`;
+  };
+  const atualizar = () => $('#previa').innerHTML = montar(texto(), {}, true);
+  $('#corpo').querySelectorAll('[data-p]').forEach(c => c.onchange = () => { c.checked ? S.marcadas.add(+c.dataset.p) : S.marcadas.delete(+c.dataset.p); atualizar(); });
+  $('#tRecebi').onchange = e => { S.recebi = e.target.checked; atualizar(); };
+  $('#tExtra').oninput = e => { S.extra = e.target.value; atualizar(); };
+  ligarNome(atualizar);
+  $('#bCopiar').onclick = () => copiarTexto(montar(texto(), {}, false), 'sub:' + a.id);
+  atualizar();
+}
+
+// 2. Diagnóstico: checklist interno
+function diagnostico(a) {
+  const feitos = () => S.feitos.size;
+  $('#corpo').innerHTML = `<div class="grade" style="grid-template-columns:minmax(300px,1fr) minmax(240px,340px)">
+    <div class="card"><h2>O que verificar <span id="dCont" style="float:right"></span></h2>
+      <div class="progresso"><div id="dBarra"></div></div>
+      ${a.k.map((k, i) => `<label class="chk${S.feitos.has(i) ? ' feito' : ''}"><input type="checkbox" data-k="${i}" ${S.feitos.has(i) ? 'checked' : ''}><span>${esc(k)}</span></label>`).join('')}
+      <div class="acoes"><button class="btn pri" id="dIr">Achei a causa → Resolução</button></div>
+    </div>
+    <div class="pilha">
+      ${a.b && a.b.length ? `<div class="card"><h2>Na sua BaseTI</h2><div class="links">${a.b.map(f => `<a href="${BASE_TI + f}" target="_blank" rel="noopener">📄 ${esc(f.split('/').pop().replace(/\.md$/, '').replace(/-/g, ' '))}</a>`).join('')}</div></div>` : ''}
+      <div class="card"><h2>Ferramentas</h2><p class="dica" style="margin:0">🩻 <b>Raio-X do PC</b>: rode no computador do usuário para ver disco, memória, bateria, Wi-Fi, drivers e estabilidade de uma vez.<br><code>C:\\temp\\Projetos Sites\\raiox-pc\\RaioX.ps1</code></p></div>
+      <div class="card"><h2>Vai demorar?</h2><div class="links">
+        <a href="#" data-mod="horario">🕐 Pedir um horário ao usuário</a>
+        <a href="#" data-mod="aguardando-peca">📦 Aguardando peça ou compra</a>
+        <a href="#" data-mod="assistencia">🔧 Enviado para assistência</a>
+        <a href="#" data-mod="instabilidade">⚠️ Avisar instabilidade geral</a></div></div>
+    </div></div>`;
+  const atualizar = () => { $('#dCont').textContent = `${feitos()}/${a.k.length}`; $('#dBarra').style.width = (feitos() / a.k.length * 100) + '%'; };
+  $('#corpo').querySelectorAll('[data-k]').forEach(c => c.onchange = () => { c.checked ? S.feitos.add(+c.dataset.k) : S.feitos.delete(+c.dataset.k); c.parentElement.classList.toggle('feito', c.checked); atualizar(); });
+  $('#corpo').querySelectorAll('[data-mod]').forEach(l => l.onclick = e => { e.preventDefault(); abrir(l.dataset.mod); });
+  $('#dIr').onclick = () => { S.aba = 'resol'; abrirSub(a.id); };
+  atualizar();
+}
+
+// Resolução ainda pendente (assistência, compra, aprovação) não pede para testar
+const pendente = u => /te aviso|vou solicitar|vamos trocar|vamos aumentar|vamos avaliar|preciso da aprova|a caminho|infelizmente/i.test(u);
+
+// 3. Resolução: causa → resposta ao usuário + nota interna
+function resolucao(a) {
+  const r = S.causa != null ? a.r[S.causa] : null;
+  const campos = r ? camposDe(r.u) : [];
+  $('#corpo').innerHTML = `<div class="grade">
+    <div class="card"><h2>Qual foi a causa?</h2>
+      ${a.r.map((x, i) => `<label class="causa${S.causa === i ? ' on' : ''}"><input type="radio" name="causa" value="${i}" ${S.causa === i ? 'checked' : ''}><b>${esc(x.c)}</b><small>${esc(x.s)}</small></label>`).join('')}
+      ${r ? `<div class="cat" style="margin:14px 0 8px">Detalhes</div>${campoNome()}
+        ${campos.map((c, i) => `<div class="campo"><label for="r${i}">${esc(c.rotulo)}</label>${c.opcoes.length
+          ? `<select id="r${i}" data-r="${esc(c.rotulo)}"><option value="">Escolha...</option>${c.opcoes.map(o => `<option${S.vals[c.rotulo] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+          : `<input id="r${i}" data-r="${esc(c.rotulo)}" value="${esc(S.vals[c.rotulo] || '')}" autocomplete="off">`}</div>`).join('')}
+        <div class="campo"><label for="rFecho">Final da mensagem</label><select id="rFecho">
+          <option value="testar"${S.fecho === 'testar' ? ' selected' : ''}>Pedir para testar e avisar</option>
+          <option value="encerrar"${S.fecho === 'encerrar' ? ' selected' : ''}>Avisar que vai encerrar</option>
+          <option value="nada"${S.fecho === 'nada' ? ' selected' : ''}>Só a resolução</option></select></div>
+        <div class="linha" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="campo"><label for="rPc">Equipamento <span class="opc">(nota interna)</span></label><input id="rPc" value="${esc(S.pc)}" placeholder="Ex.: NT1512261"></div>
+          <div class="campo"><label for="rObs">Observação <span class="opc">(nota interna)</span></label><input id="rObs" value="${esc(S.obs)}"></div></div>` : ''}
+    </div>
+    <div class="pilha">${r ? `
+      <div class="card"><h2>Resposta ao usuário</h2><div class="previa" id="previa"></div>
+        <div class="acoes"><button class="btn pri" id="bCopiar">Copiar resposta</button><span class="aviso" id="falta"></span></div></div>
+      <div class="card"><h2>Nota interna do chamado</h2><div class="previa nota" id="nota"></div>
+        <div class="acoes"><button class="btn" id="bNota">Copiar nota interna</button></div></div>`
+      : '<div class="card vazioMsg">Escolha a causa ao lado para montar a resposta e a nota interna.</div>'}</div></div>`;
+  $('#corpo').querySelectorAll('input[name=causa]').forEach(i => i.onchange = () => { S.causa = +i.value; S.fecho = pendente(a.r[S.causa].u) ? 'nada' : 'testar'; resolucao(a); });
+  if (!r) return;
+  const fechos = { testar: '\n\nPode testar e me avisar se ficou tudo certo? 👍', encerrar: '\n\nVou encerrar o chamado, mas se precisar de algo é só abrir outro. 👍', nada: ' 👍' };
+  const resposta = () => `{{saudacao}}{{nome}}, tudo bem?\n\n${r.u}${fechos[S.fecho]}`;
+  const nota = () => [`Categoria: ${zdDe(a)}`, `Causa: ${r.c}`, `Solução: ${montar(r.s, S.vals, false)}`,
+    ...campos.filter(c => (S.vals[c.rotulo] || '').trim()).map(c => `${c.rotulo}: ${S.vals[c.rotulo].trim()}`),
+    S.pc.trim() && `Equipamento: ${S.pc.trim()}`, S.obs.trim() && `Observação: ${S.obs.trim()}`].filter(Boolean).join('\n');
+  const atualizar = () => {
+    $('#previa').innerHTML = montar(resposta(), S.vals, true);
+    $('#nota').textContent = nota();
+    const n = $('#previa').querySelectorAll('.falta').length;
+    $('#falta').textContent = n ? `Falta preencher ${n} campo${n > 1 ? 's' : ''}` : '';
+  };
+  $('#corpo').querySelectorAll('[data-r]').forEach(el => el.addEventListener('input', () => { S.vals[el.dataset.r] = el.value; atualizar(); }));
+  $('#rFecho').onchange = e => { S.fecho = e.target.value; atualizar(); };
+  $('#rPc').oninput = e => { S.pc = e.target.value; atualizar(); };
+  $('#rObs').oninput = e => { S.obs = e.target.value; atualizar(); };
+  ligarNome(atualizar);
+  $('#bCopiar').onclick = () => copiarTexto(montar(resposta(), S.vals, false), 'sub:' + a.id);
+  $('#bNota').onclick = () => copiarTexto(nota(), null, 'Nota interna copiada');
+  atualizar();
+}
+
+async function copiarTexto(texto, chaveUso, msg) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch { const t = document.createElement('textarea'); t.value = texto; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  if (chaveUso) { E.usos[chaveUso] = (E.usos[chaveUso] || 0) + 1; guardar(); desenharLista(); }
+  toast(msg || (/\[[^\]]+\]/.test(texto) ? 'Copiado (com campos vazios!)' : 'Copiado! Agora é só colar no chamado'));
+}
+
+/* ------------------------------------------------------------------ IA (de graça, pelo claude.ai)
+   A página monta o pedido completo -> você cola no Claude -> cola a resposta aqui.
+   Nada é enviado pela página: o texto só sai do PC quando VOCÊ cola no Claude. */
+const IA = { chamado: '', resposta: '', res: null, erro: '' };
+const TIPOS = ['Incidente', 'Tarefa', 'Pergunta', 'Problema'], PRIOS = ['Baixa', 'Normal', 'Alta', 'Urgente'];
+
+function pedidoIA() {
+  const lista = ATEND.map(a => `${a.id} | ${zdDe(a)} | causas: ${a.r.map((r, i) => `${i}=${r.c}`).join('; ')}`).join('\n');
+  return `Você é assistente da equipe de TI (suporte interno do Grupo Gadens / Make It Construtora). Analise o chamado no final.
+
+1. Escolha UMA subcategoria da lista abaixo (use exatamente o id da primeira coluna). Se a causa parecer uma das causas conhecidas dessa subcategoria, informe o número dela em "causa"; se não der para saber, use null.
+2. Sugira tipo (${TIPOS.join(', ')}) e prioridade (${PRIOS.join(', ')}).
+3. Liste as hipóteses mais prováveis, o que a TI deve verificar primeiro e as perguntas que ainda faltam fazer ao usuário (só as que fazem falta).
+4. Escreva um rascunho de resposta ao usuário:
+   - português informal e cordial, curto (2 a 5 linhas), começando com "${saudacao()}, <primeiro nome>, tudo bem?" (sem nome se não souber);
+   - NÃO ensine passo a passo (sem tutorial) e NÃO mencione acesso remoto;
+   - se faltar informação, peça só o essencial; se já der para agir, diga que vai verificar e terminar com 👍.
+
+SUBCATEGORIAS (id | categoria › subcategoria | causas conhecidas):
+${lista}
+
+Responda SOMENTE com um JSON, sem texto antes ou depois, neste formato:
+{"id":"...","tipo":"...","prioridade":"...","usuario":"primeiro nome ou vazio","resumo":"1 frase","causa":null,"hipoteses":["..."],"verificar":["..."],"perguntas":["..."],"rascunho":"..."}
+
+CHAMADO:
+"""
+${IA.chamado.trim()}
+"""`;
+}
+
+function lerRespostaIA(txt) {
+  const i = txt.indexOf('{'), f = txt.lastIndexOf('}');
+  if (i < 0 || f <= i) throw new Error('Não achei o JSON na resposta. Copie a resposta inteira do Claude.');
+  const j = JSON.parse(txt.slice(i, f + 1));
+  const a = ATEND.find(x => x.id === j.id);
+  const lst = v => Array.isArray(v) ? v.map(String).filter(Boolean).slice(0, 8) : [];
+  const causa = Number.isInteger(j.causa) && a && a.r[j.causa] ? j.causa : null;
+  return { a, tipo: TIPOS.includes(j.tipo) ? j.tipo : (a?.tipo || ''), prio: PRIOS.includes(j.prioridade) ? j.prioridade : (a?.prio || ''),
+    usuario: String(j.usuario || '').trim().split(/\s+/)[0] || '', resumo: String(j.resumo || ''), causa,
+    hipoteses: lst(j.hipoteses), verificar: lst(j.verificar), perguntas: lst(j.perguntas), rascunho: String(j.rascunho || '') };
+}
+
+function telaIA() {
+  atual = null; S.sub = null; desenharLista();
+  const r = IA.res, ul = xs => xs.length ? `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="dica">—</p>';
+  $('#principal').innerHTML = `<div class="ia">
+    <div class="cab"><div><div class="catTag">Assistente</div><h1>✨ Analisar chamado com IA</h1>
+      <p class="dica" style="margin:6px 0 0">De graça, usando o seu Claude: a página monta o pedido, você cola no claude.ai e cola a resposta de volta aqui.</p></div></div>
+    <div class="grade">
+      <div class="pilha">
+        <div class="card"><div class="passo"><i>1</i>Cole o texto do chamado</div>
+          <textarea id="iaChamado" placeholder="Cole aqui o assunto e a descrição do chamado...">${esc(IA.chamado)}</textarea>
+          <div class="acoes"><button class="btn pri" id="iaCopiar">Copiar pedido para o Claude</button>
+            <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Abrir o Claude ↗</a></div>
+          <p class="dica">Depois de copiar: abra o Claude, cole (Ctrl+V) e envie.</p></div>
+        <div class="card"><div class="passo"><i>2</i>Cole a resposta do Claude</div>
+          <textarea id="iaResp" placeholder="Cole aqui a resposta inteira do Claude...">${esc(IA.resposta)}</textarea>
+          <div class="acoes"><button class="btn pri" id="iaLer">Ler resposta</button><span class="erro">${esc(IA.erro)}</span></div></div>
+      </div>
+      <div class="pilha">${!r ? '<div class="card vazioMsg">O resultado da análise aparece aqui.</div>' : `
+        <div class="card"><h2>Classificação sugerida</h2>
+          ${r.a ? `<div class="chips"><span class="zd"><span>Zendesk:</span> <b>${esc(zdDe(r.a))}</b></span>
+            <span class="chip">Tipo: <b>${esc(r.tipo)}</b></span><span class="chip p-${semAcento(r.prio)}">Prioridade: <b>${esc(r.prio)}</b></span></div>`
+            : '<p class="erro">O Claude não indicou uma subcategoria conhecida. Escolha na lista ao lado.</p>'}
+          <p style="margin:12px 0 0">${esc(r.resumo)}</p>
+          ${r.a ? `<div class="acoes"><button class="btn pri" id="iaAbrir">${r.causa != null ? `Abrir resolução: ${esc(r.a.r[r.causa].c)}` : 'Abrir na Central (Triagem)'}</button>
+            ${r.causa != null ? '<button class="btn" id="iaTriagem">Ir para Triagem</button>' : ''}</div>` : ''}</div>
+        <div class="card"><h2>Rascunho para o usuário</h2><div class="previa" style="min-height:0">${esc(r.rascunho)}</div>
+          <div class="acoes"><button class="btn" id="iaCopRasc">Copiar rascunho</button></div>
+          <p class="dica">Revise antes de mandar: a IA pode errar.</p></div>
+        <div class="card"><h2>Hipóteses</h2>${ul(r.hipoteses)}<h2 style="margin-top:14px">Verificar primeiro</h2>${ul(r.verificar)}
+          ${r.perguntas.length ? `<h2 style="margin-top:14px">Falta perguntar</h2>${ul(r.perguntas)}` : ''}</div>`}
+      </div></div></div>`;
+  $('#iaChamado').oninput = e => IA.chamado = e.target.value;
+  $('#iaResp').oninput = e => IA.resposta = e.target.value;
+  $('#iaCopiar').onclick = () => {
+    if (IA.chamado.trim().length < 10) { toast('Cole o texto do chamado primeiro'); $('#iaChamado').focus(); return; }
+    copiarTexto(pedidoIA(), null, 'Pedido copiado! Agora cole no Claude');
+  };
+  $('#iaLer').onclick = () => {
+    try { IA.res = lerRespostaIA(IA.resposta); IA.erro = ''; if (IA.res.a) { E.usos['ia'] = (E.usos['ia'] || 0) + 1; guardar(); } }
+    catch (e) { IA.res = null; IA.erro = e instanceof SyntaxError ? 'A resposta veio incompleta ou fora do formato. Copie a resposta inteira.' : e.message; }
+    telaIA();
+  };
+  if (!r) return;
+  $('#iaCopRasc').onclick = () => copiarTexto(r.rascunho, null, 'Rascunho copiado');
+  const ir = aba => {
+    if (r.usuario) E.nome = r.usuario;
+    modo = 'atend'; localStorage.setItem('respostas-modo', modo); $('#busca').value = '';
+    abrirSub(r.a.id);
+    Object.assign(S, { aba, causa: aba === 'resol' ? r.causa : null, marcadas: new Set(), extra: r.perguntas.join(' / ') });
+    if (aba === 'resol') S.fecho = pendente(r.a.r[r.causa].u) ? 'nada' : 'testar';
+    abrirSub(r.a.id);
+  };
+  if ($('#iaAbrir')) $('#iaAbrir').onclick = () => ir(r.causa != null ? 'resol' : 'triagem');
+  if ($('#iaTriagem')) $('#iaTriagem').onclick = () => ir('triagem');
+}
+$('#bIA').onclick = telaIA;
+
+document.querySelectorAll('.modos button').forEach(b => b.onclick = () => { modo = b.dataset.m; localStorage.setItem('respostas-modo', modo); $('#busca').value = ''; inicio(); });
+$('#bNova').onclick = () => { atual = null; desenharLista(); editar(null); };
+$('#bExportar').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ meus: E.meus, editados: E.editados, removidos: E.removidos, usos: E.usos }, null, 2)], { type: 'application/json' }));
+  a.download = `respostas-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+$('#bImportar').onclick = () => $('#arquivo').click();
+$('#arquivo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.meus) || typeof d.editados !== 'object') throw 0;
+    E.meus = d.meus.filter(m => m && typeof m.id === 'string' && typeof m.t === 'string' && typeof m.txt === 'string').map(m => ({ id: m.id, t: m.t, cat: String(m.cat || 'Minhas respostas'), z: String(m.z || ''), txt: m.txt }));
+    E.editados = d.editados || {}; E.removidos = Array.isArray(d.removidos) ? d.removidos : []; E.usos = d.usos || {};
+    guardar(); toast('Backup restaurado'); inicio();
+  } catch { toast('Arquivo de backup inválido'); }
+  e.target.value = '';
+};
+const tema = localStorage.getItem('respostas-tema'); if (tema) document.documentElement.dataset.tema = tema;
+$('#bTema').onclick = () => { const n = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; document.documentElement.dataset.tema = n; localStorage.setItem('respostas-tema', n); };
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#busca').focus(); $('#busca').select(); }
+  if (e.ctrlKey && e.key === 'Enter' && $('#bCopiar')) { e.preventDefault(); $('#bCopiar').click(); }
+});
+inicio();
+</script>
+</body>
+</html>
