@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Respostas prontas – TI</title>
+<title>Central de chamados</title>
+<meta name="claude:search" content="Central de atendimento de chamados de TI organizada por categoria e subcategoria. Para cada problema mostra perguntas de triagem, checklist de diagnóstico e causas comuns, gerando a resposta ao usuário e a nota interna para copiar. Inclui respostas prontas editáveis e um assistente que monta um pedido de análise para colar no Claude. Parecido com um help desk ou base de macros de suporte.">
 <style>
   :root, [data-tema=escuro] {
     --bg: #0d1117; --painel: #151b23; --painel2: #1b2330; --borda: #263041; --txt: #e6edf3; --sub: #8b98a9;
@@ -131,6 +132,7 @@
 
 <script>
 'use strict';
+const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 /* Base de atendimento por subcategoria do Zendesk.
    p = perguntas de triagem (vão para o usuário)
    k = checklist de diagnóstico (interno, só para a TI)
@@ -631,9 +633,9 @@ const PADRAO = [
 
 /* ------------------------------------------------------------------ estado (fica salvo neste navegador) */
 const CHAVE = 'respostas-ti-v1';
-const salvo = (() => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { return {}; } })();
+const salvo = (() => { try { return JSON.parse(LS.get(CHAVE)) || {}; } catch { return {}; } })();
 const E = { meus: salvo.meus || [], editados: salvo.editados || {}, removidos: salvo.removidos || [], usos: salvo.usos || {}, nome: '' };
-const guardar = () => localStorage.setItem(CHAVE, JSON.stringify({ meus: E.meus, editados: E.editados, removidos: E.removidos, usos: E.usos }));
+const guardar = () => LS.set(CHAVE, JSON.stringify({ meus: E.meus, editados: E.editados, removidos: E.removidos, usos: E.usos }));
 
 const todos = () => PADRAO.filter(m => !E.removidos.includes(m.id)).map(m => ({ ...m, ...(E.editados[m.id] || {}), fabrica: true, editado: !!E.editados[m.id] }))
   .concat(E.meus.map(m => ({ ...m, meu: true })));
@@ -706,7 +708,7 @@ $('#busca').addEventListener('keydown', e => {
 /* ------------------------------------------------------------------ tela de uso */
 function abrir(id) {
   const m = achar(id); if (!m) return;
-  if (modo !== 'modelos') { modo = 'modelos'; localStorage.setItem('respostas-modo', modo); }
+  if (modo !== 'modelos') { modo = 'modelos'; LS.set('respostas-modo', modo); }
   atual = id; valores = {}; S.sub = null;
   const campos = camposDe(m.txt);
   const usaNome = /\{\{\s*nome\s*\}\}/.test(m.txt);
@@ -809,7 +811,7 @@ function inicio() {
 }
 
 /* ------------------------------------------------------------------ central de atendimento */
-let modo = localStorage.getItem('respostas-modo') || 'atend';
+let modo = LS.get('respostas-modo') || 'atend';
 const S = { sub: null, aba: 'triagem', marcadas: new Set(), extra: '', recebi: true, feitos: new Set(), causa: null, vals: {}, fecho: 'testar', pc: '', obs: '' };
 const BASE_TI = 'file:///C:/Users/gabriel.lara/BaseTI/';
 const zdDe = a => a.cat === a.sub ? a.cat : `${a.cat} › ${a.sub}`;
@@ -1047,7 +1049,7 @@ function telaIA() {
   $('#iaCopRasc').onclick = () => copiarTexto(r.rascunho, null, 'Rascunho copiado');
   const ir = aba => {
     if (r.usuario) E.nome = r.usuario;
-    modo = 'atend'; localStorage.setItem('respostas-modo', modo); $('#busca').value = '';
+    modo = 'atend'; LS.set('respostas-modo', modo); $('#busca').value = '';
     abrirSub(r.a.id);
     Object.assign(S, { aba, causa: aba === 'resol' ? r.causa : null, marcadas: new Set(), extra: r.perguntas.join(' / ') });
     if (aba === 'resol') S.fecho = pendente(r.a.r[r.causa].u) ? 'nada' : 'testar';
@@ -1058,7 +1060,7 @@ function telaIA() {
 }
 $('#bIA').onclick = telaIA;
 
-document.querySelectorAll('.modos button').forEach(b => b.onclick = () => { modo = b.dataset.m; localStorage.setItem('respostas-modo', modo); $('#busca').value = ''; inicio(); });
+document.querySelectorAll('.modos button').forEach(b => b.onclick = () => { modo = b.dataset.m; LS.set('respostas-modo', modo); $('#busca').value = ''; inicio(); });
 $('#bNova').onclick = () => { atual = null; desenharLista(); editar(null); };
 $('#bExportar').onclick = () => {
   const a = document.createElement('a');
@@ -1077,8 +1079,8 @@ $('#arquivo').onchange = async e => {
   } catch { toast('Arquivo de backup inválido'); }
   e.target.value = '';
 };
-const tema = localStorage.getItem('respostas-tema'); if (tema) document.documentElement.dataset.tema = tema;
-$('#bTema').onclick = () => { const n = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; document.documentElement.dataset.tema = n; localStorage.setItem('respostas-tema', n); };
+const tema = LS.get('respostas-tema'); if (tema) document.documentElement.dataset.tema = tema;
+$('#bTema').onclick = () => { const n = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; document.documentElement.dataset.tema = n; LS.set('respostas-tema', n); };
 document.addEventListener('keydown', e => {
   if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#busca').focus(); $('#busca').select(); }
   if (e.ctrlKey && e.key === 'Enter' && $('#bCopiar')) { e.preventDefault(); $('#bCopiar').click(); }
